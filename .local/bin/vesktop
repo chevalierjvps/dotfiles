@@ -1,0 +1,8 @@
+#!/bin/sh
+XDG_CONFIG_HOME=${XDG_CONFIG_HOME:-$HOME/.config}
+VESKTOP_USER_FLAGS=""
+if [ -f "$XDG_CONFIG_HOME/vesktop-flags.conf" ]; then
+    VESKTOP_USER_FLAGS="$(grep -v '^#' "$XDG_CONFIG_HOME/vesktop-flags.conf" | tr '\n' ' ')"
+fi
+# shellcheck disable=SC2086
+exec "$HOME/.local/opt/vesktop/vesktop" --ozone-platform-hint=auto $VESKTOP_USER_FLAGS "$@"

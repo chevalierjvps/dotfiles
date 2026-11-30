@@ -89,6 +89,7 @@ Components / Modules:
                             • env        (Environment.d configs, browser Wayland flags & .XCompose)
                             • mangohud   (MangoHud desktop silent configuration)
                             • mpv        (MPV media player hardware acceleration & Amberglow OSD)
+                            • spotify    (Spicetify Gruvbox Amberglow theme & config)
                             • all        (All of the above — Default)
 
 Maintenance Actions:
@@ -157,6 +158,13 @@ check_dependencies() {
     else
         echo -e "${AMBER}! Not found (xdg-desktop-portal-gtk recommended for file dialogs)${NC}"
         optional_missing+=("xdg-desktop-portal-gtk")
+    fi
+    echo -n "  Checking wlroots screen-cast portal... "
+    if [ -f /usr/lib/xdg-desktop-portal-wlr ] || [ -f /usr/libexec/xdg-desktop-portal-wlr ]; then
+        echo -e "${GREEN}✓ Found (xdg-desktop-portal-wlr)${NC}"
+    else
+        echo -e "${AMBER}! Not found (install xdg-desktop-portal-wlr for Wayland screen sharing)${NC}"
+        optional_missing+=("xdg-desktop-portal-wlr")
     fi
 
     echo ""
@@ -326,6 +334,23 @@ install_mpv() {
     log_ok "MPV configuration deployed."
 }
 
+install_spotify() {
+    log_step "Installing Spicetify Gruvbox Amberglow Theme & Config..."
+    if [ "$REPO_DIR/.config/spicetify" != "$TARGET_HOME/.config/spicetify" ]; then
+        deploy_file "$REPO_DIR/.config/spicetify/config-xpui.ini" "$TARGET_HOME/.config/spicetify/config-xpui.ini"
+        deploy_directory_contents "$REPO_DIR/.config/spicetify/Themes/Gruvify" "$TARGET_HOME/.config/spicetify/Themes/Gruvify"
+    fi
+    if [ -x "$TARGET_HOME/.spicetify/spicetify" ] && [ -d "$TARGET_HOME/.local/share/spotify-launcher/install/usr/share/spotify" ]; then
+        if [ "$DRY_RUN" = false ]; then
+            "$TARGET_HOME/.spicetify/spicetify" config current_theme Gruvify color_scheme Amberglow >/dev/null 2>&1 || true
+            "$TARGET_HOME/.spicetify/spicetify" apply >/dev/null 2>&1 && log_ok "Spicetify Amberglow theme applied to Spotify." || log_warn "Run ~/.local/bin/install-spotify-amberglow to finish patching Spotify."
+        fi
+    else
+        log_info "Spotify/Spicetify binaries not yet installed. Run: ~/.local/bin/install-spotify-amberglow"
+    fi
+    log_ok "Spicetify theme files deployed."
+}
+
 install_bin() {
     log_step "Installing Helper Binaries & Custom Utilities (~/.local/bin)..."
     if [ "$REPO_DIR/.local/bin" != "$TARGET_HOME/.local/bin" ]; then
@@ -354,6 +379,10 @@ install_env() {
 
     if [ -d "$REPO_DIR/.config/xdg-desktop-portal" ] && [ "$REPO_DIR/.config/xdg-desktop-portal" != "$TARGET_HOME/.config/xdg-desktop-portal" ]; then
         deploy_directory_contents "$REPO_DIR/.config/xdg-desktop-portal" "$TARGET_HOME/.config/xdg-desktop-portal"
+    fi
+
+    if [ -d "$REPO_DIR/.config/xdg-desktop-portal-wlr" ] && [ "$REPO_DIR/.config/xdg-desktop-portal-wlr" != "$TARGET_HOME/.config/xdg-desktop-portal-wlr" ]; then
+        deploy_directory_contents "$REPO_DIR/.config/xdg-desktop-portal-wlr" "$TARGET_HOME/.config/xdg-desktop-portal-wlr"
     fi
 
     for f in "$REPO_DIR"/.config/*flags.conf; do
@@ -427,7 +456,7 @@ update_dotfiles() {
 execute_installation() {
     local modules=("${SELECTED_MODULES[@]}")
     if [ ${#modules[@]} -eq 0 ] || [[ " ${modules[*]} " =~ " all " ]]; then
-        modules=("mango" "waybar" "rofi" "mako" "alacritty" "kitty" "cava" "mangohud" "mpv" "bin" "desktop" "env")
+        modules=("mango" "waybar" "rofi" "mako" "alacritty" "kitty" "cava" "mangohud" "mpv" "spotify" "bin" "desktop" "env")
     fi
 
     log_info "Installation mode: ${BOLD}${MODE}${NC}"
@@ -445,6 +474,7 @@ execute_installation() {
             cava)      install_cava ;;
             mangohud)  install_mangohud ;;
             mpv)       install_mpv ;;
+            spotify)   install_spotify ;;
             bin)       install_bin ;;
             desktop)   install_desktop ;;
             env)       install_env ;;

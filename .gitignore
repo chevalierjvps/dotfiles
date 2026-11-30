@@ -30,6 +30,19 @@ __pycache__/
 
 # ── xdg-desktop-portal (file chooser, screen cast) ──
 !/.config/xdg-desktop-portal/
+!/.config/xdg-desktop-portal-wlr/
+
+# ── spicetify (Spotify Gruvbox Amberglow theme) ──
+!/.config/spicetify/
+/.config/spicetify/*
+!/.config/spicetify/config-xpui.ini
+!/.config/spicetify/Themes/
+/.config/spicetify/Themes/*
+!/.config/spicetify/Themes/Gruvify/
+/.config/spicetify/Themes/Gruvify/*
+!/.config/spicetify/Themes/Gruvify/color.ini
+!/.config/spicetify/Themes/Gruvify/user.css
+!/.config/spicetify/Themes/Gruvify/LICENSE
 
 # ── mpv (media player with GPU hwaccel) ──
 !/.config/mpv/
@@ -68,6 +81,9 @@ __pycache__/
 !/.local/bin/waybar-supervisor
 !/.local/bin/mango
 !/.local/bin/pc-guardian.sh
+!/.local/bin/spotify
+!/.local/bin/install-spotify-amberglow
+!/.local/bin/vesktop
 
 # ── systemd user performance guardian ──
 !/.config/systemd/
@@ -87,6 +103,8 @@ __pycache__/
 !/.local/share/applications/brave-origin-nightly.desktop
 !/.local/share/applications/com.brave.Origin.nightly.desktop
 !/.local/share/applications/com.rtosta.zapzap.desktop
+!/.local/share/applications/spotify.desktop
+!/.local/share/applications/vesktop.desktop
 !/.local/share/chrome-themes/
 *.pak
 

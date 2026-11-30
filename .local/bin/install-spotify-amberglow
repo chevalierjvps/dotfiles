@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# ══════════════════════════════════════════════════════════════════════════════
+#  Amberglow Spotify + Spicetify Installer (Rootless, Native Wayland)
+#  Downloads official Spotify Desktop (.deb), bundles libayatana-indicator /
+#  ayatana-ido libs locally (no sudo needed), installs Spicetify CLI, and
+#  applies the Gruvify (Amberglow) Gruvbox Material Hard theme.
+# ══════════════════════════════════════════════════════════════════════════════
+set -euo pipefail
+
+DEST="$HOME/.local/share/spotify-launcher/install"
+SPOTIFY_DIR="$DEST/usr/share/spotify"
+PREFS_FILE="$HOME/.config/spotify/prefs"
+TMPDIR="$(mktemp -d)"
+trap 'rm -rf "$TMPDIR"' EXIT
+
+echo "[1/5] Fetching latest official Spotify client metadata..."
+PKG_INFO="$(curl -fsSL https://repository.spotify.com/dists/stable/non-free/binary-amd64/Packages | awk '
+  /^Package: spotify-client$/ { in_pkg=1 }
+  in_pkg && /^Version:/ { ver=$2 }
+  in_pkg && /^Filename:/ { fn=$2; print ver " " fn; exit }
+')"
+VER="$(echo "$PKG_INFO" | awk '{print $1}')"
+FN="$(echo "$PKG_INFO" | awk '{print $2}')"
+if [ -z "$FN" ]; then
+    echo "ERROR: Could not resolve spotify-client package from repository.spotify.com" >&2
+    exit 1
+fi
+echo "      Found spotify-client $VER"
+
+echo "[2/5] Downloading and extracting Spotify into $DEST..."
+curl -fL --progress-bar "https://repository.spotify.com/$FN" -o "$TMPDIR/spotify.deb"
+rm -rf "$DEST"
+mkdir -p "$DEST"
+(cd "$TMPDIR" && ar x spotify.deb && tar -xf data.tar.* -C "$DEST")
+
+echo "[3/5] Bundling libayatana-indicator & ayatana-ido (no sudo required)..."
+if command -v pacman >/dev/null 2>&1; then
+    for url in $(pacman -Sp libayatana-indicator ayatana-ido 2>/dev/null || true); do
+        curl -fsSL "$url" -o "$TMPDIR/pkg.tar.zst"
+        tar --zstd -xf "$TMPDIR/pkg.tar.zst" -C "$DEST" usr/lib
+    done
+fi
+
+mkdir -p "$HOME/.local/share/icons/hicolor/256x256/apps"
+cp -f "$SPOTIFY_DIR/icons/spotify-linux-256.png" \
+      "$HOME/.local/share/icons/hicolor/256x256/apps/spotify-client.png" 2>/dev/null || true
+update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
+
+echo "[4/5] Ensuring Spicetify CLI is installed..."
+if [ ! -x "$HOME/.spicetify/spicetify" ]; then
+    printf 'n\n' | sh -c "$(curl -fsSL https://raw.githubusercontent.com/spicetify/cli/main/install.sh)"
+fi
+mkdir -p "$HOME/.local/bin"
+ln -sf "$HOME/.spicetify/spicetify" "$HOME/.local/bin/spicetify"
+
+echo "[5/5] Applying Spicetify Gruvify (Amberglow) theme..."
+mkdir -p "$(dirname "$PREFS_FILE")"
+[ -f "$PREFS_FILE" ] || printf 'app.autostart-mode="off"\n' > "$PREFS_FILE"
+
+"$HOME/.spicetify/spicetify" config spotify_path "$SPOTIFY_DIR"
+"$HOME/.spicetify/spicetify" config prefs_path "$PREFS_FILE"
+"$HOME/.spicetify/spicetify" config current_theme Gruvify
+"$HOME/.spicetify/spicetify" config color_scheme Amberglow
+"$HOME/.spicetify/spicetify" config inject_css 1 replace_colors 1 overwrite_assets 0 inject_theme_js 1
+"$HOME/.spicetify/spicetify" backup apply
+
+echo ""
+echo "Done! Launch with SUPER+J or ~/.local/bin/spotify"
+echo "Tip: switch to classic Gruvbox anytime with:"
+echo "  spicetify config color_scheme Gruvbox && spicetify apply"

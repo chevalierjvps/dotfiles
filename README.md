@@ -44,8 +44,10 @@
 | [`.config/kitty/`](.config/kitty/) | Kitty terminal configuration with subtle blur transparency and Amberglow palette |
 | [`.config/MangoHud/`](.config/MangoHud/) | MangoHud configuration ensuring overlay remains silent (`no_display=1`) for desktop apps |
 | [`.config/mpv/`](.config/mpv/) | MPV media player configuration with hardware acceleration (NVDEC/VA-API) & Amberglow OSD |
+| [`.config/spicetify/`](.config/spicetify/) | Spicetify config & custom **Gruvify (`Amberglow`)** Gruvbox Material Hard theme for Spotify |
+| [`.config/xdg-desktop-portal-wlr/`](.config/xdg-desktop-portal-wlr/) | Wayland screen-cast portal config (`force_mod_linear=1`) for hybrid Intel/NVIDIA screen sharing |
 | [`.config/environment.d/`](.config/environment.d/) | Session environment fixes (Fcitx5 input method, MangoHud crash workaround, cursor theme) |
-| [`.local/bin/`](.local/bin/) | Helper scripts and wrappers (Brave, Rofi, Kitty) for environment sanitization and flag parsing |
+| [`.local/bin/`](.local/bin/) | Helper scripts and wrappers (Spotify, Vesktop, Brave, Rofi, Kitty, `install-spotify-amberglow`) |
 | [`.local/share/applications/`](.local/share/applications/) | `.desktop` entries with baked-in Wayland flags and theme extensions |
 | [`.local/share/chrome-themes/`](.local/share/chrome-themes/) | Unpacked Chromium amber theme extensions for Brave & Helium |
 | [`browser-themes/`](browser-themes/) | `userChrome.css` and `user.js` for Zen Browser and LibreWolf |
@@ -76,7 +78,7 @@ Over 90 binds defined in [`.config/mango/bind.conf`](.config/mango/bind.conf). T
 | `SUPER + K` / `SUPER + Shift + Space` | **Keyboard Layout Toggle** (instant switch between US-Intl and BR-ABNT2 with Mako OSD) |
 | `SUPER + Shift + K` | **Keyboard Layout Menu** (interactive Rofi layout picker) |
 | `Alt + Shift` | **Hardware Keyboard Layout Switch** (via XKB toggle) |
-| `SUPER + J` | **Ryotunes** (floating centered music player) |
+| `SUPER + J` | **Spotify** (floating centered, native Wayland, Gruvbox Amberglow theme) |
 | `SUPER + Space` | **Toggle Floating Window** |
 | `SUPER + F` | **Toggle Fullscreen** |
 | `SUPER + Tab` | **Toggle Overview** |
@@ -148,6 +150,42 @@ For users with US-International keyboard layouts (`' + c = ç`):
 - **Cycle Sessions / Modes:** Press `Tab` or `Shift+Right` / `Control+Tab` / `Alt+Right` / `Alt+l` to cycle forward across all 10 modal sessions (`apps`, `run`, `win`, `calc`, `wifi`, `bt`, `keys`, `layout`, `audio`, `notif`).
 - **Reverse Cycle:** Press `Shift+Tab` (`ISO_Left_Tab`) or `Shift+Left` / `Control+Shift+Tab` / `Alt+Left` / `Alt+h` to cycle backwards.
 - **Entry Navigation:** Standard keyboard navigation (`Up` / `Down`, `Ctrl+P` / `Ctrl+N`) with zero conflicting keybinding warnings.
+
+---
+
+## 🎧 Spotify + Spicetify (Gruvbox Amberglow — Rootless Native Wayland)
+
+- **Keybinding:** `SUPER + J` opens **Spotify Desktop** centered & floating (`72% × 80%`) via [`~/.local/bin/spotify`](.local/bin/spotify) with native Wayland + Fcitx5 IME flags (`--ozone-platform=wayland --enable-wayland-ime`).
+- **Matched Gruvbox Amberglow Palette:** Custom `[Amberglow]` color scheme in [`.config/spicetify/Themes/Gruvify/color.ini`](.config/spicetify/Themes/Gruvify/color.ini) and Spotify 1.2+/1.3+ CSS variable overrides in [`.config/spicetify/Themes/Gruvify/user.css`](.config/spicetify/Themes/Gruvify/user.css) (`#1a150f` base, `#241d15` surfaces, `#4a3f30` 1px borders, `#e0d4b0` text, `#e8952d`/`#ffaa40` phosphor amber accents, `3px` crisp corners).
+- **One-Command Fresh Install / Update (No `sudo` Required):**
+  ```sh
+  # 1. Deploy the dotfiles (MangoWM binds/rules, Spicetify theme, wrapper & .desktop)
+  ./install.sh -m mango -m spotify -m bin -m desktop --link --yes
+
+  # 2. Download official native Spotify (.deb) + bundle libayatana-indicator/ayatana-ido + install Spicetify & apply theme
+  ~/.local/bin/install-spotify-amberglow
+  ```
+- **Switch Color Scheme Anytime:**
+  ```sh
+  # Amberglow (default — matches MangoWM/Waybar/Mako/Brave)
+  spicetify config color_scheme Amberglow && spicetify apply
+
+  # Classic Gruvbox Dark (#282828)
+  spicetify config color_scheme Gruvbox && spicetify apply
+  ```
+
+---
+
+## 🖥️ Wayland Screen Sharing (Vesktop + Hybrid Intel/NVIDIA)
+
+- **Portal Config ([`.config/xdg-desktop-portal-wlr/config`](.config/xdg-desktop-portal-wlr/config)):** Forces `force_mod_linear=1` (`output_name=HDMI-A-1`, `max_fps=60`, `chooser_type=none`) to prevent DMA-BUF modifier mismatch (infinite loading spinner) on hybrid Intel/NVIDIA laptops running wlroots/MangoWM.
+- **Vesktop Flags ([`.config/vesktop-flags.conf`](.config/vesktop-flags.conf)):** Enables `--enable-features=WebRTCPipeWireCapturer` with `--disable-accelerated-video-decode` + `--disable-features=VaapiVideoDecoder` for reliable PipeWire screen sharing and viewing.
+- **Setup on a Fresh Machine:**
+  ```sh
+  sudo pacman -S --needed xdg-desktop-portal xdg-desktop-portal-wlr xdg-desktop-portal-gtk
+  ./install.sh -m env -m bin -m desktop --link --yes
+  systemctl --user restart xdg-desktop-portal xdg-desktop-portal-wlr
+  ```
 
 ---
 

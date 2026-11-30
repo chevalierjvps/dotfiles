@@ -1,0 +1,8 @@
+#!/bin/bash
+SPOTIFY_ROOT="$HOME/.local/share/spotify-launcher/install"
+export LD_LIBRARY_PATH="$SPOTIFY_ROOT/usr/lib:$SPOTIFY_ROOT/usr/share/spotify${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+exec "$SPOTIFY_ROOT/usr/share/spotify/spotify" \
+  --enable-features=UseOzonePlatform \
+  --ozone-platform=wayland \
+  --enable-wayland-ime \
+  "$@"
