@@ -1,0 +1,76 @@
+# ══════════════════════════════════════════════════════════════════════════════
+#  AMBERGLOW RICE — Official Arch / CachyOS Repository Packages (pacman)
+#  Install with:
+#    grep -vE '^\s*(#|$)' packages/pacman.txt | sudo pacman -S --needed -
+#  Or automatically via:
+#    ./install.sh --install-deps
+# ══════════════════════════════════════════════════════════════════════════════
+
+# ── Compositor, Bar, Launcher & Session ──
+# Note: on vanilla Arch (without CachyOS repos), install mangowm from AUR (mangowc-git).
+mangowm
+waybar
+rofi
+mako
+swaybg
+swaylock
+swayidle
+ly
+wlr-randr
+polkit-gnome
+
+# ── Wayland Portals & Screen Sharing ──
+xdg-desktop-portal
+xdg-desktop-portal-gtk
+xdg-desktop-portal-wlr
+
+# ── Input, Clipboard, Screenshots & Wayland Automation (Handy STT deps) ──
+wl-clipboard
+cliphist
+wtype
+ydotool
+xdotool
+grim
+slurp
+satty
+brightnessctl
+imagemagick
+
+# ── Input Method (Cedilla / US-Intl on Wayland) ──
+fcitx5
+fcitx5-gtk
+fcitx5-qt
+fcitx5-configtool
+
+# ── Audio, Media & Visualizer ──
+pipewire
+pipewire-pulse
+pipewire-alsa
+wireplumber
+pavucontrol
+playerctl
+libnotify
+libcanberra
+cava
+mpv
+ffmpeg
+
+# ── Terminals, Shell & Core Utilities ──
+kitty
+alacritty
+yazi
+nautilus
+neovim
+jq
+libqalculate
+python
+networkmanager
+bluez
+bluez-utils
+mangohud
+
+# ── Fonts, Icons & Daily Apps ──
+noto-fonts
+noto-fonts-emoji
+papirus-icon-theme
+obsidian

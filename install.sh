@@ -90,9 +90,11 @@ Components / Modules:
                             • mangohud   (MangoHud desktop silent configuration)
                             • mpv        (MPV media player hardware acceleration & Amberglow OSD)
                             • spotify    (Spicetify Gruvbox Amberglow theme & config)
+                            • handy      (Handy offline speech-to-text config & Wayland input daemon)
                             • all        (All of the above — Default)
 
 Maintenance Actions:
+  --install-deps          Install all required pacman & AUR packages from packages/
   --check                 Perform dependency and environment health check
   --reload                Reload MangoWM, Waybar, and Mako without logging out
   -u, --update            Pull latest git changes, re-link/refresh permissions & reload
@@ -129,6 +131,19 @@ check_dependencies() {
         "cava:cava console audio visualizer (clock spectrum analyzer)"
         "mpv:mpv hardware-accelerated media player"
         "notify-send:libnotify notification utility"
+        "wl-copy:wl-clipboard Wayland clipboard"
+        "cliphist:cliphist clipboard history manager"
+        "grim:grim Wayland screenshot utility"
+        "slurp:slurp Wayland region selector"
+        "swaybg:swaybg wallpaper daemon"
+        "swaylock:swaylock screen locker"
+        "swayidle:swayidle idle daemon"
+        "pavucontrol:pavucontrol PulseAudio/PipeWire mixer"
+        "brightnessctl:brightnessctl backlight controller"
+        "yazi:yazi terminal file manager"
+        "wtype:wtype Wayland virtual keyboard (Handy STT)"
+        "ydotool:ydotool uinput fallback (Handy STT)"
+        "handy:handy-bin offline speech-to-text (AUR)"
     )
 
     for item in "${required_pkgs[@]}"; do
@@ -144,11 +159,11 @@ check_dependencies() {
 
     # Font check
     echo -n "  Checking font 'DepartureMono Nerd Font'... "
-    if fc-list : family | grep -iq "DepartureMono Nerd Font"; then
+    if fc-list : family 2>/dev/null | grep -i "DepartureMono Nerd Font" >/dev/null; then
         echo -e "${GREEN}✓ Found${NC}"
     else
-        echo -e "${AMBER}! Not found (recommended: install ttf-departure-mono-nerd via paru/AUR)${NC}"
-        optional_missing+=("ttf-departure-mono-nerd")
+        echo -e "${AMBER}! Not found (recommended: install otf-departure-mono-nerd via yay/AUR)${NC}"
+        optional_missing+=("otf-departure-mono-nerd")
     fi
 
     # Portal backend check
@@ -172,9 +187,59 @@ check_dependencies() {
         log_ok "All core dependencies are satisfied!"
     else
         log_warn "Missing required packages: ${missing[*]}"
-        echo -e "Install them on Arch Linux via:"
-        echo -e "${AMBER}sudo pacman -S --needed ${missing[*]}${NC}\n"
+        echo -e "Install all required packages automatically via:"
+        echo -e "${AMBER}./install.sh --install-deps${NC}\n"
     fi
+}
+
+# ──────────────────────────────────────────────────────────────────────────────
+#  PACKAGE LIST INSTALLER (packages/pacman.txt + packages/aur.txt)
+# ──────────────────────────────────────────────────────────────────────────────
+install_dependencies() {
+    log_step "Installing Required Rice Packages..."
+    local pacman_list="$REPO_DIR/packages/pacman.txt"
+    local aur_list="$REPO_DIR/packages/aur.txt"
+
+    if [ -f "$pacman_list" ]; then
+        local pacman_pkgs=()
+        mapfile -t pacman_pkgs < <(grep -vE '^\s*(#|$)' "$pacman_list")
+        if [ ${#pacman_pkgs[@]} -gt 0 ]; then
+            log_info "Installing ${#pacman_pkgs[@]} official repository packages via pacman..."
+            if [ "$DRY_RUN" = true ]; then
+                log_info "[DRY-RUN] sudo pacman -S --needed ${pacman_pkgs[*]}"
+            else
+                sudo pacman -S --needed "${pacman_pkgs[@]}"
+            fi
+        fi
+    else
+        log_warn "Package list not found: $pacman_list"
+    fi
+
+    if [ -f "$aur_list" ]; then
+        local aur_pkgs=()
+        mapfile -t aur_pkgs < <(grep -vE '^\s*(#|$)' "$aur_list")
+        if [ ${#aur_pkgs[@]} -gt 0 ]; then
+            local aur_helper=""
+            if command -v yay >/dev/null 2>&1; then
+                aur_helper="yay"
+            elif command -v paru >/dev/null 2>&1; then
+                aur_helper="paru"
+            fi
+
+            if [ -n "$aur_helper" ]; then
+                log_info "Installing ${#aur_pkgs[@]} AUR packages via $aur_helper..."
+                if [ "$DRY_RUN" = true ]; then
+                    log_info "[DRY-RUN] $aur_helper -S --needed ${aur_pkgs[*]}"
+                else
+                    "$aur_helper" -S --needed "${aur_pkgs[@]}"
+                fi
+            else
+                log_warn "No AUR helper (yay/paru) found. Install AUR packages manually: ${aur_pkgs[*]}"
+            fi
+        fi
+    fi
+
+    log_ok "Package installation step completed!"
 }
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -351,6 +416,31 @@ install_spotify() {
     log_ok "Spicetify theme files deployed."
 }
 
+install_handy() {
+    log_step "Installing Handy Offline Speech-to-Text Config..."
+    local src_cfg="$REPO_DIR/.config/handy/settings_store.json"
+    local dest_cfg="$TARGET_HOME/.local/share/com.pais.handy/settings_store.json"
+    if [ -f "$src_cfg" ]; then
+        if [ "$DRY_RUN" = true ]; then
+            log_info "[DRY-RUN] Would deploy Handy settings: $src_cfg -> $dest_cfg"
+        else
+            mkdir -p "$(dirname "$dest_cfg")"
+            if [ ! -f "$dest_cfg" ]; then
+                cp "$src_cfg" "$dest_cfg"
+                log_ok "Handy settings initialized at $dest_cfg"
+            else
+                backup_target "$dest_cfg"
+                cp "$src_cfg" "$dest_cfg"
+                log_ok "Handy settings updated at $dest_cfg"
+            fi
+        fi
+    fi
+    if [ "$DRY_RUN" = false ] && systemctl --user list-unit-files ydotool.service >/dev/null 2>&1; then
+        systemctl --user enable --now ydotool.service >/dev/null 2>&1 || true
+    fi
+    log_ok "Handy STT configuration deployed (SUPER+Shift+Space / SUPER+H)."
+}
+
 install_bin() {
     log_step "Installing Helper Binaries & Custom Utilities (~/.local/bin)..."
     if [ "$REPO_DIR/.local/bin" != "$TARGET_HOME/.local/bin" ]; then
@@ -456,7 +546,7 @@ update_dotfiles() {
 execute_installation() {
     local modules=("${SELECTED_MODULES[@]}")
     if [ ${#modules[@]} -eq 0 ] || [[ " ${modules[*]} " =~ " all " ]]; then
-        modules=("mango" "waybar" "rofi" "mako" "alacritty" "kitty" "cava" "mangohud" "mpv" "spotify" "bin" "desktop" "env")
+        modules=("mango" "waybar" "rofi" "mako" "alacritty" "kitty" "cava" "mangohud" "mpv" "spotify" "handy" "bin" "desktop" "env")
     fi
 
     log_info "Installation mode: ${BOLD}${MODE}${NC}"
@@ -475,6 +565,7 @@ execute_installation() {
             mangohud)  install_mangohud ;;
             mpv)       install_mpv ;;
             spotify)   install_spotify ;;
+            handy)     install_handy ;;
             bin)       install_bin ;;
             desktop)   install_desktop ;;
             env)       install_env ;;
@@ -568,6 +659,11 @@ main() {
                 if [ $# -gt 0 ]; then
                     SELECTED_MODULES+=("$1")
                 fi
+                ;;
+            --install-deps)
+                print_banner
+                install_dependencies
+                exit 0
                 ;;
             --check)
                 print_banner

@@ -35,8 +35,8 @@ turn_off() {
 
     cat << 'EOF' > "$MONITOR_CONF"
 # Apenas monitor externo maior (HDMI-A-1)
-monitorrule=name:HDMI-A-1,width:2560,height:1440,refresh:143.912,x:0,y:0,scale:1
-monitorrule=name:eDP-1,width:1920,height:1080,refresh:144.028,x:2560,y:0,scale:1,disable:1
+monitor_rule=name:HDMI-A-1,width:2560,height:1440,refresh:143.912,x:0,y:0,scale:1
+monitor_rule=name:eDP-1,width:1920,height:1080,refresh:144.028,x:2560,y:0,scale:1,disable:1
 EOF
     mmsg dispatch disable_monitor,eDP-1 >/dev/null 2>&1 || true
     mmsg dispatch reload_config >/dev/null 2>&1 || true
@@ -52,8 +52,8 @@ EOF
 turn_on() {
     cat << 'EOF' > "$MONITOR_CONF"
 # Layout dual-monitor (notebook eDP-1 + monitor externo HDMI-A-1)
-monitorrule=name:HDMI-A-1,width:2560,height:1440,refresh:143.912,x:1920,y:0,scale:1
-monitorrule=name:eDP-1,width:1920,height:1080,refresh:144.028,x:0,y:126,scale:1
+monitor_rule=name:HDMI-A-1,width:2560,height:1440,refresh:143.912,x:1920,y:0,scale:1
+monitor_rule=name:eDP-1,width:1920,height:1080,refresh:144.028,x:0,y:126,scale:1
 EOF
     mmsg dispatch enable_monitor,eDP-1 >/dev/null 2>&1 || true
     mmsg dispatch reload_config >/dev/null 2>&1 || true

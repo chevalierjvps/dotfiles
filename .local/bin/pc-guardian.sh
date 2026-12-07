@@ -39,8 +39,18 @@ check_and_cap_leak() {
     done
 }
 
-# Limita QtWebEngineProcess (ZapZap/Stremio) a 1.4 GB (1468000 KB) para nunca mais vazar 5.1 GB na Swap
-check_and_cap_leak "QtWebEngineProcess" 1468000
+# Limita QtWebEngineProcess (ZapZap/Stremio) a 1.4 GB (1468000 KB), verificando no máximo a cada 1 hora (3600s)
+ZAPZAP_STAMP="${XDG_RUNTIME_DIR:-/tmp}/pc-guardian-zapzap.stamp"
+ZAPZAP_INTERVAL_SEC=3600
+now_epoch=$(date +%s)
+last_zapzap_check=0
+if [ -f "$ZAPZAP_STAMP" ]; then
+    last_zapzap_check=$(cat "$ZAPZAP_STAMP" 2>/dev/null || echo 0)
+fi
+if [ $(( now_epoch - ${last_zapzap_check:-0} )) -ge "$ZAPZAP_INTERVAL_SEC" ]; then
+    check_and_cap_leak "QtWebEngineProcess" 1468000
+    echo "$now_epoch" > "$ZAPZAP_STAMP"
+fi
 
 # 4. Descarrega llama-server (Ollama) caso fique ocioso (< 1% CPU) segurando > 1 GB na memória/Swap
 for pid in $(pgrep -f "llama-server" 2>/dev/null); do

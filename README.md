@@ -44,10 +44,12 @@
 | [`.config/kitty/`](.config/kitty/) | Kitty terminal configuration with subtle blur transparency and Amberglow palette |
 | [`.config/MangoHud/`](.config/MangoHud/) | MangoHud configuration ensuring overlay remains silent (`no_display=1`) for desktop apps |
 | [`.config/mpv/`](.config/mpv/) | MPV media player configuration with hardware acceleration (NVDEC/VA-API) & Amberglow OSD |
+| [`.config/handy/`](.config/handy/) | Handy offline speech-to-text settings template (Vulkan GPU, auto-language, Wayland paste) |
 | [`.config/spicetify/`](.config/spicetify/) | Spicetify config & custom **Gruvify (`Amberglow`)** Gruvbox Material Hard theme for Spotify |
 | [`.config/xdg-desktop-portal-wlr/`](.config/xdg-desktop-portal-wlr/) | Wayland screen-cast portal config (`force_mod_linear=1`) for hybrid Intel/NVIDIA screen sharing |
 | [`.config/environment.d/`](.config/environment.d/) | Session environment fixes (Fcitx5 input method, MangoHud crash workaround, cursor theme) |
-| [`.local/bin/`](.local/bin/) | Helper scripts and wrappers (Spotify, Vesktop, Brave, Rofi, Kitty, `install-spotify-amberglow`) |
+| [`.local/bin/`](.local/bin/) | Helper scripts and wrappers (Spotify, Vesktop, Brave, Rofi, Kitty, `handy-toggle`, `install-spotify-amberglow`) |
+| [`packages/`](packages/) | Complete Arch/CachyOS (`pacman.txt`) and AUR (`aur.txt`) required application lists |
 | [`.local/share/applications/`](.local/share/applications/) | `.desktop` entries with baked-in Wayland flags and theme extensions |
 | [`.local/share/chrome-themes/`](.local/share/chrome-themes/) | Unpacked Chromium amber theme extensions for Brave & Helium |
 | [`browser-themes/`](browser-themes/) | `userChrome.css` and `user.js` for Zen Browser and LibreWolf |
@@ -75,7 +77,10 @@ Over 90 binds defined in [`.config/mango/bind.conf`](.config/mango/bind.conf). T
 | `SUPER + O` | **Obsidian** (knowledge hub) |
 | `SUPER + P` | **Pomodoro Menu** (interactive Rofi task selector from Obsidian Vault) |
 | `SUPER + Shift + P` | **Pomodoro Toggle** (instant start/pause focus countdown) |
-| `SUPER + K` / `SUPER + Shift + Space` | **Keyboard Layout Toggle** (instant switch between US-Intl and BR-ABNT2 with Mako OSD) |
+| `SUPER + Shift + Space` / `SUPER + H` | **Handy Offline Speech-to-Text** (toggle recording → transcribe locally & paste) |
+| `SUPER + Shift + H` | **Handy Settings & History** (floating centered window) |
+| `SUPER + Ctrl + Space` | **Handy Cancel** (abort active recording without pasting) |
+| `SUPER + K` | **Keyboard Layout Toggle** (instant switch between US-Intl and BR-ABNT2 with Mako OSD) |
 | `SUPER + Shift + K` | **Keyboard Layout Menu** (interactive Rofi layout picker) |
 | `Alt + Shift` | **Hardware Keyboard Layout Switch** (via XKB toggle) |
 | `SUPER + J` | **Spotify** (floating centered, native Wayland, Gruvbox Amberglow theme) |
@@ -186,6 +191,36 @@ For users with US-International keyboard layouts (`' + c = ç`):
   ./install.sh -m env -m bin -m desktop --link --yes
   systemctl --user restart xdg-desktop-portal xdg-desktop-portal-wlr
   ```
+
+---
+
+## 🎙️ Offline Speech-to-Text (Handy + Whisper Turbo GPU)
+
+- **100% Local & Private:** Powered by [`cjpais/Handy`](https://github.com/cjpais/Handy) (`handy-bin` on AUR) with Vulkan GPU acceleration, automatic language detection (`PT` / `EN` / `ES`), and native Wayland pasting via `wl-copy` + `wtype` (with `ydotool` user service as fallback).
+- **Keybindings (via [`~/.local/bin/handy-toggle`](.local/bin/handy-toggle)):**
+  - `SUPER + Shift + Space` or `SUPER + H` — Toggle dictation on/off (starts hidden automatically if closed).
+  - `SUPER + Shift + H` — Open Handy floating window (transcription history, model manager, microphone selection).
+  - `SUPER + Ctrl + Space` — Cancel active recording immediately.
+- **Autostart:** Launched silently in the background (`handy --start-hidden`) from [`.config/mango/autostart.sh`](.config/mango/autostart.sh).
+- **Recommended Model:** `Whisper Large v3 Turbo (Q8_0)` (~845 MB, multilingual, Vulkan GPU accelerated).
+
+---
+
+## 📦 Required Apps & Dependencies
+
+All required packages are tracked cleanly in [`packages/pacman.txt`](packages/pacman.txt) (official Arch / CachyOS repos) and [`packages/aur.txt`](packages/aur.txt) (AUR):
+
+- **Core Desktop:** `mangowm` (or `mangowc-git` on vanilla Arch), `waybar`, `rofi`, `mako`, `swaybg`, `swaylock`, `swayidle`, `ly`, `wlr-randr`, `polkit-gnome`, `xdg-desktop-portal`, `xdg-desktop-portal-gtk`, `xdg-desktop-portal-wlr`
+- **Wayland Input, Clipboard & Speech-to-Text:** `handy-bin` (AUR), `wtype`, `ydotool`, `xdotool`, `wl-clipboard`, `cliphist`, `grim`, `slurp`, `satty`, `fcitx5`, `fcitx5-gtk`, `fcitx5-qt`, `fcitx5-configtool`
+- **Audio & Media:** `pipewire`, `pipewire-pulse`, `pipewire-alsa`, `wireplumber`, `pavucontrol`, `playerctl`, `libnotify`, `libcanberra`, `cava`, `mpv`, `ffmpeg`
+- **Terminals, Utilities & Apps:** `kitty`, `alacritty`, `yazi`, `nautilus`, `neovim`, `jq`, `libqalculate`, `python`, `brightnessctl`, `imagemagick`, `networkmanager`, `bluez`, `bluez-utils`, `mangohud`, `obsidian`, `brave-origin-nightly-bin` (AUR), `vesktop` (AUR)
+- **Fonts & Cursors:** `otf-departure-mono-nerd` (AUR), `bibata-cursor-theme-bin` (AUR), `noto-fonts`, `noto-fonts-emoji`, `papirus-icon-theme`
+
+Install everything in one command on a fresh system:
+```sh
+./install.sh --install-deps
+./install.sh --link --yes
+```
 
 ---
 

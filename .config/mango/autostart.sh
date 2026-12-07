@@ -40,3 +40,7 @@ swayidle -w \
 
 # guardião permanente contra vazamentos de RAM/Swap e processos órfãos
 systemctl --user start pc-guardian.timer >/dev/null 2>&1 &
+
+# fallback de injeção de teclado Wayland (ydotool) + ditado por voz offline (Handy STT)
+systemctl --user start ydotool.service >/dev/null 2>&1 &
+command -v handy >/dev/null 2>&1 && DISABLE_MANGOHUD=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 handy --start-hidden >/dev/null 2>&1 &

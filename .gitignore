@@ -47,6 +47,9 @@ __pycache__/
 # ── mpv (media player with GPU hwaccel) ──
 !/.config/mpv/
 
+# ── handy (offline speech-to-text config template) ──
+!/.config/handy/
+
 # ── systemd environment.d fixes ──
 !/.config/environment.d/
 /.config/environment.d/*
@@ -84,6 +87,7 @@ __pycache__/
 !/.local/bin/spotify
 !/.local/bin/install-spotify-amberglow
 !/.local/bin/vesktop
+!/.local/bin/handy-toggle
 
 # ── systemd user performance guardian ──
 !/.config/systemd/
@@ -117,6 +121,12 @@ __pycache__/
 
 # ── screenshots for the README ──
 !/screenshots/
+
+# ── package lists (pacman & AUR) ──
+!/packages/
+/packages/*
+!/packages/pacman.txt
+!/packages/aur.txt
 
 !/README.md
 !/install.sh

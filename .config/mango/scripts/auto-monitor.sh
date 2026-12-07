@@ -20,7 +20,7 @@ check_and_apply() {
         if grep -q "disable:1" "$MONITOR_CONF" 2>/dev/null || ! grep -q "name:eDP-1.*x:0,y:0" "$MONITOR_CONF" 2>/dev/null; then
             cat << 'EOF' > "$MONITOR_CONF"
 # Layout single-monitor automático (HDMI ausente - tela do notebook eDP-1 ativa)
-monitorrule=name:eDP-1,width:1920,height:1080,refresh:144.028,x:0,y:0,scale:1
+monitor_rule=name:eDP-1,width:1920,height:1080,refresh:144.028,x:0,y:0,scale:1
 EOF
             if command -v mmsg >/dev/null 2>&1; then
                 mmsg dispatch enable_monitor,eDP-1 >/dev/null 2>&1 || true
@@ -37,8 +37,8 @@ EOF
         if ! grep -q "name:HDMI-A-1" "$MONITOR_CONF" 2>/dev/null; then
             cat << 'EOF' > "$MONITOR_CONF"
 # Layout dual-monitor (notebook eDP-1 + monitor externo HDMI-A-1)
-monitorrule=name:HDMI-A-1,width:2560,height:1440,refresh:143.912,x:1920,y:0,scale:1
-monitorrule=name:eDP-1,width:1920,height:1080,refresh:144.028,x:0,y:126,scale:1
+monitor_rule=name:HDMI-A-1,width:2560,height:1440,refresh:143.912,x:1920,y:0,scale:1
+monitor_rule=name:eDP-1,width:1920,height:1080,refresh:144.028,x:0,y:126,scale:1
 EOF
             if command -v mmsg >/dev/null 2>&1; then
                 mmsg dispatch enable_monitor,eDP-1 >/dev/null 2>&1 || true

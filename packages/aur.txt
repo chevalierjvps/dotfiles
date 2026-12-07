@@ -1,0 +1,23 @@
+# ══════════════════════════════════════════════════════════════════════════════
+#  AMBERGLOW RICE — AUR Packages (yay / paru)
+#  Install with:
+#    grep -vE '^\s*(#|$)' packages/aur.txt | yay -S --needed -
+#  Or automatically via:
+#    ./install.sh --install-deps
+# ══════════════════════════════════════════════════════════════════════════════
+
+# ── Offline Speech-to-Text (SUPER+Shift+Space / SUPER+H) ──
+handy-bin
+
+# ── Typography & Cursor Theme ──
+otf-departure-mono-nerd
+bibata-cursor-theme-bin
+
+# ── Desktop Apps Integrated into MangoWM Keybinds & Rules ──
+brave-origin-nightly-bin
+vesktop
+
+# Note: Spotify + Spicetify (Amberglow Gruvify theme) is installed rootless via:
+#   ~/.local/bin/install-spotify-amberglow
+# Note: On vanilla Arch without CachyOS repos, also install MangoWM from AUR:
+#   yay -S --needed mangowc-git
