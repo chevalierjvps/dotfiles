@@ -339,6 +339,15 @@ install_waybar() {
     fi
     chmod +x "$TARGET_HOME"/.config/waybar/mango/scripts/*.sh \
              "$TARGET_HOME"/.config/waybar/mango/scripts/*.py 2>/dev/null || true
+    local tray_src="$TARGET_HOME/.config/waybar/mango/tray-amberglow.c"
+    if [ "$DRY_RUN" = false ] && [ -f "$tray_src" ] && command -v gcc >/dev/null 2>&1 && pkg-config --exists gtk+-3.0 gdk-pixbuf-2.0 2>/dev/null; then
+        mkdir -p "$TARGET_HOME/.local/lib"
+        if gcc -shared -fPIC -O2 "$tray_src" -o "$TARGET_HOME/.local/lib/waybar-tray-amberglow.so" $(pkg-config --cflags gtk+-3.0 gdk-pixbuf-2.0) -ldl 2>/dev/null; then
+            log_ok "Compiled Waybar universal Amberglow tray tint shim."
+        else
+            log_warn "Could not compile waybar-tray-amberglow.so (optional)."
+        fi
+    fi
     log_ok "Waybar configuration & scripts deployed."
 }
 
@@ -420,6 +429,9 @@ install_handy() {
     log_step "Installing Handy Offline Speech-to-Text Config..."
     local src_cfg="$REPO_DIR/.config/handy/settings_store.json"
     local dest_cfg="$TARGET_HOME/.local/share/com.pais.handy/settings_store.json"
+    if [ "$REPO_DIR/.config/handy" != "$TARGET_HOME/.config/handy" ]; then
+        deploy_directory_contents "$REPO_DIR/.config/handy" "$TARGET_HOME/.config/handy"
+    fi
     if [ -f "$src_cfg" ]; then
         if [ "$DRY_RUN" = true ]; then
             log_info "[DRY-RUN] Would deploy Handy settings: $src_cfg -> $dest_cfg"
@@ -435,10 +447,19 @@ install_handy() {
             fi
         fi
     fi
+    local handy_src="$TARGET_HOME/.config/handy/webkit-css-injector.c"
+    if [ "$DRY_RUN" = false ] && [ -f "$handy_src" ] && command -v gcc >/dev/null 2>&1 && pkg-config --exists webkit2gtk-4.1 2>/dev/null; then
+        mkdir -p "$TARGET_HOME/.local/lib"
+        if gcc -shared -fPIC -O2 "$handy_src" -o "$TARGET_HOME/.local/lib/handy-amberglow.so" $(pkg-config --cflags webkit2gtk-4.1) -ldl 2>/dev/null; then
+            log_ok "Compiled Handy Amberglow WebKitGTK CSS injector."
+        else
+            log_warn "Could not compile handy-amberglow.so (optional)."
+        fi
+    fi
     if [ "$DRY_RUN" = false ] && systemctl --user list-unit-files ydotool.service >/dev/null 2>&1; then
         systemctl --user enable --now ydotool.service >/dev/null 2>&1 || true
     fi
-    log_ok "Handy STT configuration deployed (SUPER+Shift+Space / SUPER+H)."
+    log_ok "Handy STT configuration & Amberglow theme deployed (SUPER+Shift+Space / SUPER+H)."
 }
 
 install_bin() {

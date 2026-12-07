@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Wrapper for Handy offline Speech-to-Text on Wayland / MangoWM.
+# Wrapper for Handy offline Speech-to-Text on Wayland / MangoWM (Amberglow CRT Theme).
 # Usage:
 #   handy-toggle          -> toggle recording on/off (starts hidden if not running)
+#   handy-toggle daemon   -> start hidden in background (for autostart.sh)
 #   handy-toggle cancel   -> cancel current recording without pasting
 #   handy-toggle open     -> open Handy settings & transcription history window
 set -euo pipefail
@@ -9,6 +10,12 @@ set -euo pipefail
 export DISABLE_MANGOHUD=1
 export MANGOHUD=0
 export WEBKIT_DISABLE_DMABUF_RENDERER=1
+export HANDY_CUSTOM_CSS="$HOME/.config/handy/amberglow.css"
+
+SHIM="$HOME/.local/lib/handy-amberglow.so"
+if [ -r "$SHIM" ]; then
+    export LD_PRELOAD="${SHIM}${LD_PRELOAD:+:$LD_PRELOAD}"
+fi
 
 if ! command -v handy >/dev/null 2>&1; then
     notify-send -u critical "Handy STT" "Pacote handy-bin não encontrado. Instale com: yay -S handy-bin"
@@ -18,6 +25,9 @@ fi
 case "${1:-toggle}" in
     toggle)
         exec handy --toggle-transcription
+        ;;
+    daemon)
+        exec handy --start-hidden
         ;;
     cancel)
         exec handy --cancel

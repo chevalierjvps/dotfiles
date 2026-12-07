@@ -1,0 +1,9 @@
+[Desktop Entry]
+Categories=Utility;AudioVideo;
+Comment=Offline Speech-to-Text (Amberglow CRT Theme)
+Exec=/home/jagermeister/.local/bin/handy-toggle open
+StartupWMClass=handy
+Icon=handy
+Name=Handy
+Terminal=false
+Type=Application

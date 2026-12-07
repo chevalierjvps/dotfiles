@@ -9,12 +9,17 @@
 
 CONFIG="$HOME/.config/waybar/mango/config.jsonc"
 STYLE="$HOME/.config/waybar/mango/style.css"
+TRAY_SHIM="$HOME/.local/lib/waybar-tray-amberglow.so"
 
 MIN_LIFETIME=3
 
 while true; do
     START_TIME=$(date +%s)
-    waybar -c "$CONFIG" -s "$STYLE" >/dev/null 2>&1
+    if [ -r "$TRAY_SHIM" ]; then
+        LD_PRELOAD="${TRAY_SHIM}${LD_PRELOAD:+:$LD_PRELOAD}" waybar -c "$CONFIG" -s "$STYLE" >/dev/null 2>&1
+    else
+        waybar -c "$CONFIG" -s "$STYLE" >/dev/null 2>&1
+    fi
     EXIT_CODE=$?
     END_TIME=$(date +%s)
     DURATION=$((END_TIME - START_TIME))

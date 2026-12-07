@@ -147,6 +147,7 @@ For users with US-International keyboard layouts (`' + c = ç`):
 - **Minimalist Default:** Replaces permanently visible cluttered tray icons with a discrete phosphor chevron (`󰅃`).
 - **Click-to-Reveal:** Native Waybar group drawer that expands smoothly to reveal active background system tray icons on click, collapsing back on second click.
 - **Seamless Amberglow Integration:** Matches the CRT scanline aesthetic with phosphor amber borders and hover highlights.
+- **Universal Amberglow System Tray Icons & Menus:** Every app in the system tray (ZapZap, Vesktop, Telegram, Handy, Fcitx5, or any future app) is automatically remapped onto the Amberglow phosphor ramp (`#2c2115 → #e8952d → #f5d79b`) via [`.config/waybar/mango/tray-amberglow.c`](.config/waybar/mango/tray-amberglow.c) + `#tray menu` / `tooltip` CRT styling in [`.config/waybar/mango/style.css`](.config/waybar/mango/style.css).
 
 ---
 
@@ -201,7 +202,8 @@ For users with US-International keyboard layouts (`' + c = ç`):
   - `SUPER + Shift + Space` or `SUPER + H` — Toggle dictation on/off (starts hidden automatically if closed).
   - `SUPER + Shift + H` — Open Handy floating window (transcription history, model manager, microphone selection).
   - `SUPER + Ctrl + Space` — Cancel active recording immediately.
-- **Autostart:** Launched silently in the background (`handy --start-hidden`) from [`.config/mango/autostart.sh`](.config/mango/autostart.sh).
+- **Autostart:** Launched silently in the background (`handy-toggle daemon`) from [`.config/mango/autostart.sh`](.config/mango/autostart.sh).
+- **Amberglow CRT Theme (Overlay + Settings Window):** Rootless WebKitGTK CSS injector ([`.config/handy/webkit-css-injector.c`](.config/handy/webkit-css-injector.c) + [`.config/handy/amberglow.css`](.config/handy/amberglow.css)) automatically compiled by `./install.sh -m handy`, replacing Handy's pink/grey palette with Amberglow obsidian (`#16120c`), crisp zero-radius `2px` amber borders (`#e8952d`), CRT scanlines, and glowing phosphor voice bars (`#ffaa40`). Survives `yay -Syu` updates.
 - **Recommended Model:** `Whisper Large v3 Turbo (Q8_0)` (~845 MB, multilingual, Vulkan GPU accelerated).
 
 ---

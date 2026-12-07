@@ -109,6 +109,7 @@ __pycache__/
 !/.local/share/applications/com.rtosta.zapzap.desktop
 !/.local/share/applications/spotify.desktop
 !/.local/share/applications/vesktop.desktop
+!/.local/share/applications/Handy.desktop
 !/.local/share/chrome-themes/
 *.pak
 

@@ -1,0 +1,206 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+ *  AMBERGLOW CRT PHOSPHOR THEME — Handy Speech-to-Text (Overlay + Main Window)
+ *  Injected into all WebKitGTK views via ~/.local/lib/handy-amberglow.so
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+:root,
+:root[data-theme="dark"],
+:root[data-theme="light"] {
+  /* Core Amberglow Palette */
+  --amber-bg-deep: #16120c;
+  --amber-bg: #1a150f;
+  --amber-surface: #241d15;
+  --amber-surface-hover: #2c2418;
+  --amber-border: #4a3f30;
+  --amber-border-strong: #6a5f4d;
+  --amber-primary: #e8952d;
+  --amber-bright: #ffaa40;
+  --amber-soft: #f2a94a;
+  --amber-text: #e0d4b0;
+  --amber-muted: #8a7d63;
+  --amber-green: #9dbb5c;
+  --amber-red: #d9483d;
+
+  /* Override Handy shared theme.css tokens (eliminates pink everywhere) */
+  --light-color-text: #e0d4b0 !important;
+  --light-color-background: #16120c !important;
+  --light-color-logo-primary: #e8952d !important;
+  --light-color-logo-stroke: #1a150f !important;
+
+  --dark-color-text: #e0d4b0 !important;
+  --dark-color-background: #16120c !important;
+  --dark-color-logo-primary: #e8952d !important;
+
+  --light-color-warning: #f2a94a !important;
+  --dark-color-warning: #f2a94a !important;
+  --light-color-error: #d9483d !important;
+  --dark-color-error: #d9483d !important;
+  --light-color-moss: #9dbb5c !important;
+  --dark-color-moss: #9dbb5c !important;
+
+  --light-color-plum: #ffaa40 !important;
+  --dark-color-plum: #ffaa40 !important;
+
+  --color-background-ui: #e8952d !important;
+  --color-mid-gray: #8a7d63 !important;
+
+  --color-text: #e0d4b0 !important;
+  --color-background: #16120c !important;
+  --color-logo-primary: #e8952d !important;
+  --color-warning: #f2a94a !important;
+  --color-error: #d9483d !important;
+  --color-moss: #9dbb5c !important;
+  --color-plum: #ffaa40 !important;
+
+  --color-wordmark: #e8952d !important;
+  --color-wordmark-stroke: #e0d4b0 !important;
+  --color-mascot-line: #16120c !important;
+
+  --color-ink-2: #b8aa8a !important;
+  --color-ink-3: #8a7d63 !important;
+  --color-line: #4a3f30 !important;
+  --color-line-strong: #6a5f4d !important;
+  --color-wash: #241d15 !important;
+  --color-moss-wash: rgba(157, 187, 92, 0.14) !important;
+  --color-warning-wash: rgba(232, 149, 45, 0.16) !important;
+  --color-error-wash: rgba(217, 72, 61, 0.16) !important;
+  --color-plum-pick: #e8952d !important;
+  --color-plum-faint: rgba(232, 149, 45, 0.25) !important;
+
+  /* Overlay tokens */
+  --s-font: "DepartureMono Nerd Font", monospace !important;
+  --s-surface: #1a150ff5 !important;
+  --s-border: #e8952d !important;
+  --s-accent: #e8952d !important;
+  --s-accent-soft: rgba(232, 149, 45, 0.45) !important;
+  --s-muted: #e0d4b0 !important;
+  --s-faint: #8a7d63 !important;
+  --s-hair: #241d15 !important;
+
+  /* Crisp CRT geometry */
+  --radius-panel: 2px !important;
+  --radius-card: 2px !important;
+  --radius-control: 2px !important;
+  --radius-chip: 2px !important;
+}
+
+/* ── Main App Window ──────────────────────────────────────────────────────── */
+html,
+body {
+  background-color: #16120c;
+  color: #e0d4b0;
+  font-family: "DepartureMono Nerd Font", system-ui, monospace;
+}
+
+/* Transparent backdrop for the overlay document */
+body:has(.ov-stage),
+html:has(.ov-stage) {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+/* Custom scrollbar (Amberglow) */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #16120c;
+}
+::-webkit-scrollbar-thumb {
+  background: #4a3f30;
+  border-radius: 0px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #e8952d;
+}
+
+/* ── Recording Overlay Widget (Amberglow CRT Pill) ────────────────────────── */
+.ov-stage .scard {
+  background-color: #1a150f !important;
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.18) 0px,
+    rgba(0, 0, 0, 0.18) 1px,
+    transparent 1px,
+    transparent 3px
+  ) !important;
+  border: 2px solid #e8952d !important;
+  border-radius: 0px !important;
+  box-shadow: 0 0 12px rgba(232, 149, 45, 0.25) !important;
+  color: #e0d4b0 !important;
+}
+
+.ov-stage .sdot.ready {
+  background: #ffaa40 !important;
+  border-radius: 0px !important;
+  box-shadow: 0 0 8px rgba(255, 170, 64, 0.85) !important;
+}
+
+.ov-stage .sdot.arming {
+  background: #8a7d63 !important;
+  border-radius: 0px !important;
+}
+
+.ov-stage .swave i {
+  background: #e8952d !important;
+  border-radius: 0px !important;
+  box-shadow: 0 0 6px rgba(232, 149, 45, 0.65) !important;
+}
+
+.ov-stage .swave.arming i {
+  background: #8a7d63 !important;
+  box-shadow: none !important;
+}
+
+.ov-stage .sspinner {
+  border-color: #4a3f30 !important;
+  border-top-color: #ffaa40 !important;
+}
+
+.ov-stage .swork-label,
+.ov-stage .stimer,
+.ov-stage .stext-cap {
+  color: #e0d4b0 !important;
+  font-family: "DepartureMono Nerd Font", monospace !important;
+  letter-spacing: 0.02em;
+}
+
+.ov-stage .scaret {
+  background: #ffaa40 !important;
+  border-radius: 0px !important;
+}
+
+.ov-stage .sx {
+  background: #241d15 !important;
+  border: 1px solid #4a3f30 !important;
+  border-radius: 0px !important;
+  color: #8a7d63 !important;
+}
+
+.ov-stage .sx:hover {
+  background: #e8952d !important;
+  border-color: #e8952d !important;
+  color: #1a150f !important;
+}
+
+/* ── Settings / History Window Polish ─────────────────────────────────────── */
+input,
+select,
+textarea {
+  background-color: #241d15 !important;
+  border-color: #4a3f30 !important;
+  color: #e0d4b0 !important;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #e8952d !important;
+  outline-color: #e8952d !important;
+}
+
+::selection {
+  background: #e8952d;
+  color: #16120c;
+}
