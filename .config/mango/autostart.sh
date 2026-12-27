@@ -45,5 +45,8 @@ systemctl --user start pc-guardian.timer >/dev/null 2>&1 &
 systemctl --user start ydotool.service >/dev/null 2>&1 &
 command -v handy >/dev/null 2>&1 && ~/.local/bin/handy-toggle daemon >/dev/null 2>&1 &
 
-# HyperX Cloud III S Wireless DSP (EasyEffects 8 service + SBC-XQ + presets Hi-Fi & Mic Studio)
-command -v easyeffects >/dev/null 2>&1 && ~/.local/bin/hyperx-audio init >/dev/null 2>&1 &
+# HyperX Cloud III S Wireless DSP (EasyEffects 8 service + B&K 5128 presets + USB/BT hotplug self-healer)
+command -v easyeffects >/dev/null 2>&1 && {
+    ~/.local/bin/hyperx-audio init >/dev/null 2>&1 &
+    ~/.local/bin/hyperx-audio watch >/dev/null 2>&1 &
+}

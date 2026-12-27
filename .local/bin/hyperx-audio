@@ -205,6 +205,97 @@ apply_mic() {
     notify "󰍬 Mic Studio DSP" "DeepFilterNet 48kHz + 10mm Boom EQ + Expander + Comp"
 }
 
+recover_hyperx() {
+    local silent="${1:-0}"
+    local usb_card usb_sink usb_src
+    usb_card="$(pactl list short cards 2>/dev/null | awk '/alsa_card\.usb-.*(HyperX|Cloud_III)/{print $2; exit}')"
+
+    if [[ -n "$usb_card" ]]; then
+        # Cleanly bounce the ALSA USB card profile to unstick any QUANT=0 hotplug stall
+        pactl set-card-profile "$usb_card" off >/dev/null 2>&1 || true
+        sleep 0.45
+        pactl set-card-profile "$usb_card" output:analog-stereo+input:mono-fallback >/dev/null 2>&1 || \
+            pactl set-card-profile "$usb_card" output:analog-stereo >/dev/null 2>&1 || true
+        sleep 0.6
+
+        usb_sink="$(pactl list short sinks 2>/dev/null | awk '/alsa_output\.usb-.*(HyperX|Cloud_III)/{print $2; exit}')"
+        usb_src="$(pactl list short sources 2>/dev/null | awk '/alsa_input\.usb-.*(HyperX|Cloud_III)/ && !/\.monitor$/{print $2; exit}')"
+        [[ -n "$usb_sink" ]] && {
+            pactl set-default-sink "$usb_sink" >/dev/null 2>&1 || true
+            pactl set-sink-mute "$usb_sink" 0 >/dev/null 2>&1 || true
+        }
+        [[ -n "$usb_src" ]] && {
+            pactl set-default-source "$usb_src" >/dev/null 2>&1 || true
+            pactl set-source-mute "$usb_src" 0 >/dev/null 2>&1 || true
+        }
+    elif pactl list short cards 2>/dev/null | grep -q "$HYPERX_CARD"; then
+        pactl set-card-profile "$HYPERX_CARD" a2dp-sink >/dev/null 2>&1 || true
+        sleep 0.5
+        pactl set-default-sink "$HYPERX_SINK" >/dev/null 2>&1 || true
+        pactl set-sink-mute "$HYPERX_SINK" 0 >/dev/null 2>&1 || true
+    fi
+
+    ensure_service
+    local saved="HyperX-Music-HiFi"
+    [[ -f "$STATE_FILE" ]] && saved="$(cat "$STATE_FILE" 2>/dev/null | tr -d '\r\n')"
+    [[ -z "$saved" ]] && saved="HyperX-Music-HiFi"
+    timeout 3 easyeffects -b 2 >/dev/null 2>&1 || true
+    timeout 3 easyeffects -l "$saved" >/dev/null 2>&1 || true
+    timeout 3 easyeffects -l "HyperX-Mic-Studio" >/dev/null 2>&1 || true
+    signal_waybar
+
+    if [[ "$silent" != "1" ]]; then
+        notify "󰑓 HyperX Audio Recovered" "USB/BT endpoint reset + DSP relinked ($saved)"
+    fi
+}
+
+watch_hotplug() {
+    # Single-instance guard
+    local lock="${XDG_RUNTIME_DIR:-/tmp}/hyperx-audio-watch.lock"
+    exec 9>"$lock"
+    flock -n 9 || exit 0
+
+    local last_heal=0 now usb_sink stalled
+    pactl subscribe 2>/dev/null | grep --line-buffered -E "Event 'new' on (card|sink)" | while read -r _; do
+        now="$(date +%s)"
+        # Debounce rapid USB re-enumeration bursts (03f0:02cc -> 0e8d -> 03f0:02cc)
+        (( now - last_heal < 4 )) && continue
+
+        # Wait for HyperX dongle firmware handshake to settle
+        sleep 1.4
+
+        usb_sink="$(pactl list short sinks 2>/dev/null | awk '/alsa_output\.usb-.*(HyperX|Cloud_III)/{print $2; exit}')"
+        if [[ -n "$usb_sink" ]]; then
+            # Check if the newly enumerated USB output node is stalled (QUANT=0 while RUNNING)
+            stalled="$(pw-top -b -n 2 2>/dev/null | awk -v s="$usb_sink" '
+                $0 ~ s { line=$0 }
+                END {
+                    if (line ~ /^R[[:space:]]+[0-9]+[[:space:]]+0[[:space:]]+0[[:space:]]/) print "YES"
+                }
+            ')"
+            if [[ "$stalled" == "YES" ]]; then
+                last_heal="$(date +%s)"
+                recover_hyperx 1
+            else
+                # Ensure presets stay loaded and Waybar updates
+                last_heal="$(date +%s)"
+                local saved="HyperX-Music-HiFi"
+                [[ -f "$STATE_FILE" ]] && saved="$(cat "$STATE_FILE" 2>/dev/null | tr -d '\r\n')"
+                timeout 3 easyeffects -l "${saved:-HyperX-Music-HiFi}" >/dev/null 2>&1 || true
+                timeout 3 easyeffects -l "HyperX-Mic-Studio" >/dev/null 2>&1 || true
+                signal_waybar
+            fi
+        elif pactl list short cards 2>/dev/null | grep -q "$HYPERX_CARD"; then
+            local cur_codec
+            cur_codec="$(get_hyperx_codec)"
+            if [[ "$cur_codec" == "sbc_xq" ]]; then
+                pactl set-card-profile "$HYPERX_CARD" a2dp-sink >/dev/null 2>&1 || true
+            fi
+            signal_waybar
+        fi
+    done
+}
+
 init_audio() {
     # Ensure HyperX Bluetooth uses stable AAC A2DP (Airoha BT chip drops SBC-XQ transport)
     if pactl list short cards 2>/dev/null | grep -q "$HYPERX_CARD"; then
@@ -307,6 +398,7 @@ show_menu() {
         "$byp_lbl" \
         "$codec_lbl" \
         "󰍬  Reload Mic Studio — DeepFilterNet 48kHz + Broadcast" \
+        "󰑓  Fix / Reset HyperX Audio (Unstick USB/BT)" \
         "󰒓  Open EasyEffects GUI" \
         "󰕾  Open Pavucontrol")
 
@@ -323,6 +415,7 @@ show_menu() {
         *"switch to HFP Mic"*) set_codec hfp ;;
         *"BT Profile"*)        set_codec aac ;;
         *"Mic Studio"*)        apply_mic ;;
+        *"Fix / Reset"*)       recover_hyperx 0 ;;
         *"EasyEffects GUI"*)   setsid easyeffects >/dev/null 2>&1 < /dev/null & ;;
         *"Pavucontrol"*)       setsid pavucontrol >/dev/null 2>&1 < /dev/null & ;;
     esac
@@ -330,6 +423,8 @@ show_menu() {
 
 case "${1:-status}" in
     init)    init_audio ;;
+    recover) recover_hyperx 0 ;;
+    watch)   watch_hotplug ;;
     set)     load_profile "${2:-music}" ;;
     cycle)   cycle_profile ;;
     bypass)  toggle_bypass ;;
