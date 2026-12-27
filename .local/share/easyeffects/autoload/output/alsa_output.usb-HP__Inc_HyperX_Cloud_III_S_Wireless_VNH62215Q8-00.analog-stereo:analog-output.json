@@ -1,0 +1,6 @@
+{
+    "device": "alsa_output.usb-HP__Inc_HyperX_Cloud_III_S_Wireless_VNH62215Q8-00.analog-stereo",
+    "device-description": "HyperX Cloud III S Wireless Analog Stereo",
+    "device-profile": "analog-output",
+    "preset-name": "HyperX-Music-HiFi"
+}

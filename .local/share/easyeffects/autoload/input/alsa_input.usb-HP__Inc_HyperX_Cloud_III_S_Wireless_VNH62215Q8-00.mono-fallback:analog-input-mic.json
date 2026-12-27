@@ -1,0 +1,6 @@
+{
+    "device": "alsa_input.usb-HP__Inc_HyperX_Cloud_III_S_Wireless_VNH62215Q8-00.mono-fallback",
+    "device-description": "HyperX Cloud III S Wireless Mono",
+    "device-profile": "analog-input-mic",
+    "preset-name": "HyperX-Mic-Studio"
+}

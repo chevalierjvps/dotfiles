@@ -141,6 +141,8 @@ __pycache__/
 /.local/share/easyeffects/autoload/*
 !/.local/share/easyeffects/autoload/output/
 !/.local/share/easyeffects/autoload/output/*.json
+!/.local/share/easyeffects/autoload/input/
+!/.local/share/easyeffects/autoload/input/*.json
 
 # ── browser chrome themes (copied out of the live profile — profile dirs
 # are random per-install hashes, so these are NOT symlinked into place) ──
