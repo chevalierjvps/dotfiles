@@ -50,6 +50,12 @@ __pycache__/
 # ── handy (offline speech-to-text config template) ──
 !/.config/handy/
 
+# ── wireplumber (Bluetooth SBC-XQ / mSBC high-fidelity codecs) ──
+!/.config/wireplumber/
+/.config/wireplumber/*
+!/.config/wireplumber/wireplumber.conf.d/
+!/.config/wireplumber/wireplumber.conf.d/*
+
 # ── systemd environment.d fixes ──
 !/.config/environment.d/
 /.config/environment.d/*
@@ -88,6 +94,7 @@ __pycache__/
 !/.local/bin/install-spotify-amberglow
 !/.local/bin/vesktop
 !/.local/bin/handy-toggle
+!/.local/bin/hyperx-audio
 
 # ── systemd user performance guardian ──
 !/.config/systemd/
@@ -112,6 +119,18 @@ __pycache__/
 !/.local/share/applications/Handy.desktop
 !/.local/share/chrome-themes/
 *.pak
+
+# ── easyeffects (HyperX Cloud III S Wireless DSP presets & autoload) ──
+!/.local/share/easyeffects/
+/.local/share/easyeffects/*
+!/.local/share/easyeffects/output/
+!/.local/share/easyeffects/output/*.json
+!/.local/share/easyeffects/input/
+!/.local/share/easyeffects/input/*.json
+!/.local/share/easyeffects/autoload/
+/.local/share/easyeffects/autoload/*
+!/.local/share/easyeffects/autoload/output/
+!/.local/share/easyeffects/autoload/output/*.json
 
 # ── browser chrome themes (copied out of the live profile — profile dirs
 # are random per-install hashes, so these are NOT symlinked into place) ──

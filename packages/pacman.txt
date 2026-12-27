@@ -47,6 +47,13 @@ pipewire
 pipewire-pulse
 pipewire-alsa
 wireplumber
+easyeffects
+lsp-plugins-lv2
+calf
+rnnoise
+libbs2b
+libebur128
+zita-convolver
 pavucontrol
 playerctl
 libnotify

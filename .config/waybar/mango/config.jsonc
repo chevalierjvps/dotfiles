@@ -24,6 +24,7 @@
     "custom/cpu-temp",
     "network",
     "bluetooth",
+    "custom/audio-profile",
     "pulseaudio",
     "custom/mic",
     "backlight",
@@ -164,6 +165,16 @@
     "format-disabled": " off",
     "on-click": "blueman-manager",
     "on-click-right": "bluetoothctl power toggle"
+  },
+  "custom/audio-profile": {
+    "format": "{}",
+    "return-type": "json",
+    "exec": "~/.local/bin/hyperx-audio status",
+    "interval": 15,
+    "signal": 9,
+    "on-click": "~/.local/bin/hyperx-audio menu",
+    "on-click-right": "~/.local/bin/hyperx-audio cycle",
+    "on-click-middle": "~/.local/bin/hyperx-audio bypass"
   },
   "pulseaudio": {
     "format": "{icon}  {volume}%",

@@ -11,6 +11,27 @@ if [[ "$retv" == "1" && -n "$info" ]]; then
             setsid pavucontrol >/dev/null 2>&1 &
             exit 0
             ;;
+        __easyeffects)
+            setsid easyeffects >/dev/null 2>&1 &
+            exit 0
+            ;;
+        __hyperx_menu)
+            setsid ~/.local/bin/hyperx-audio menu >/dev/null 2>&1 &
+            exit 0
+            ;;
+        __hx_bypass)
+            ~/.local/bin/hyperx-audio bypass >/dev/null 2>&1 &
+            exit 0
+            ;;
+        __hx_codec)
+            ~/.local/bin/hyperx-audio codec toggle >/dev/null 2>&1 &
+            exit 0
+            ;;
+        __hx_*)
+            prof="${info#__hx_}"
+            ~/.local/bin/hyperx-audio set "$prof" >/dev/null 2>&1 &
+            exit 0
+            ;;
         __toggle_mute)
             wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
             ~/.config/mango/scripts/volume.sh up >/dev/null 2>&1 || true
@@ -40,6 +61,13 @@ fi
 list() {
     echo -en "\0prompt\x1f󰕾\n"
     printf '󰓃  Launch Pavucontrol (Audio GUI)\0info\x1f__pavucontrol\n'
+    printf '󰋋  HyperX DSP: Music Hi-Fi (Harman + Crossfeed)\0info\x1f__hx_music\n'
+    printf '󰿎  HyperX DSP: Video & Cinema (Dialogue + Leveler)\0info\x1f__hx_video\n'
+    printf '󰋎  HyperX DSP: Call & Voice (Clarity + AutoGain)\0info\x1f__hx_call\n'
+    printf '󰓃  HyperX DSP: Studio Flat (Pure Reference)\0info\x1f__hx_studio\n'
+    printf '󰟎  HyperX DSP: Toggle Bypass (A/B Stock)\0info\x1f__hx_bypass\n'
+    printf '󰂯  HyperX Bluetooth: Toggle SBC-XQ / AAC\0info\x1f__hx_codec\n'
+    printf '󰒓  Launch EasyEffects (DSP GUI)\0info\x1f__easyeffects\n'
     printf '󰝟  Toggle Output Mute\0info\x1f__toggle_mute\n'
     printf '󰍬  Toggle Microphone Mute\0info\x1f__toggle_mic\n'
     printf '󰕾  Set Volume 100%%\0info\x1f__vol_100\n'

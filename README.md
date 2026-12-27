@@ -45,6 +45,8 @@
 | [`.config/MangoHud/`](.config/MangoHud/) | MangoHud configuration ensuring overlay remains silent (`no_display=1`) for desktop apps |
 | [`.config/mpv/`](.config/mpv/) | MPV media player configuration with hardware acceleration (NVDEC/VA-API) & Amberglow OSD |
 | [`.config/handy/`](.config/handy/) | Handy offline speech-to-text settings template (Vulkan GPU, auto-language, Wayland paste) |
+| [`.local/share/easyeffects/`](.local/share/easyeffects/) | HyperX Cloud III S Wireless EasyEffects 8 DSP presets (`Music-HiFi`, `Video-Cinema`, `Call-Voice`, `Studio-Flat`, `Mic-Studio`) & autoload |
+| [`.config/wireplumber/`](.config/wireplumber/) | WirePlumber Bluetooth high-fidelity codec config (SBC-XQ ~551 kbps & mSBC wideband) |
 | [`.config/spicetify/`](.config/spicetify/) | Spicetify config & custom **Gruvify (`Amberglow`)** Gruvbox Material Hard theme for Spotify |
 | [`.config/xdg-desktop-portal-wlr/`](.config/xdg-desktop-portal-wlr/) | Wayland screen-cast portal config (`force_mod_linear=1`) for hybrid Intel/NVIDIA screen sharing |
 | [`.config/environment.d/`](.config/environment.d/) | Session environment fixes (Fcitx5 input method, MangoHud crash workaround, cursor theme) |
@@ -65,7 +67,10 @@ Over 90 binds defined in [`.config/mango/bind.conf`](.config/mango/bind.conf). T
 | :--- | :--- |
 | `SUPER + D` / `SUPER + Ctrl + Return` | **Rofi Launcher** (cycle modes with `Tab` / `Shift+Tab`) |
 | `SUPER + A` | **PulseAudio Volume Control (Pavucontrol GUI)** (floating) |
-| `SUPER + Shift + A` | **Rofi Audio Hub** (switch sinks, sources & volume presets) |
+| `SUPER + Shift + A` | **Rofi Audio Hub** (switch sinks, sources, HyperX EQ presets & BT codec) |
+| `SUPER + Shift + E` | **HyperX DSP Tuning Menu** (Rofi Amberglow switcher for Music/Video/Call/Flat + Codec + Bypass) |
+| `SUPER + Ctrl + A` | **Cycle HyperX EQ Profile** (`HI-FI` → `CINE` → `CALL` → `FLAT` with Mako OSD) |
+| `SUPER + Alt + A` | **Toggle EasyEffects DSP Bypass** (instant A/B stock vs tuned comparison) |
 | `SUPER + V` | **Clipboard History** (with real image thumbnail previews) |
 | `SUPER + Y` | **Layout Switcher** (dynamic cycle across 14 MangoWM layouts) |
 | `SUPER + Shift + Q` | **Power Menu** (Lock, Suspend, Reboot, Power Off, Log Out) |
@@ -95,12 +100,22 @@ Over 90 binds defined in [`.config/mango/bind.conf`](.config/mango/bind.conf). T
 
 ---
 
-## 🔊 Audio & OSD Feedback
+## 🔊 Audio, HyperX Cloud III S Wireless DSP & OSD Feedback
 
 Volume keys trigger [`~/.config/mango/scripts/volume.sh`](.config/mango/scripts/volume.sh):
 1. Adjusts volume using `wpctl`.
 2. Emits immediate audio feedback tick using `canberra-gtk-play` or `pw-play` (`audio-volume-change.oga`).
 3. Sends a synchronous Mako notification (`-h string:synchronous:volume -h int:value:<pct>`) that updates smoothly in-place without flooding the notification queue.
+
+### 🎧 HyperX Cloud III S Wireless — PipeWire + EasyEffects 8 Studio Tuning
+Controlled via [`~/.local/bin/hyperx-audio`](.local/bin/hyperx-audio), a live **Waybar CRT pill** (`󰋋 HI-FI` / `󰿎 CINE` / `󰋎 CALL` / `󰓃 FLAT`), and an **Amberglow Rofi menu** (`SUPER + Shift + E`):
+- **Bluetooth SBC-XQ (~551 kbps):** Automatically upgrades Bluetooth A2DP from Linux AAC to dual-channel **SBC-XQ** (`48 kHz`) for full treble extension and lower latency (toggleable live to AAC).
+- **`HyperX-Music-HiFi` (Default):** 10-band Harman/IEF parametric EQ restoring the Cloud III S's 250 Hz body dip and 3–4 kHz ear-gain while taming 6.8/9.2 kHz glare + subtle **BS2B Crossfeed** (zero listening fatigue) + warm sub-bass harmonics + transparent `2x/24-bit` brickwall limiter.
+- **`HyperX-Video-Cinema`:** Dialogue-first parametric EQ + gentle downward vocal leveler (`2.2:1`) so quiet YouTube/course speech stays clear without loud intros blasting your ears + subtle cinematic stereo width.
+- **`HyperX-Call-Voice`:** 85 Hz HPF + consonant presence boost + **EBU R128 AutoGain** (auto-levels quiet/loud participants) + split-band De-esser + limiter.
+- **`HyperX-Studio-Flat`:** Pure corrective Harman/IEF reference without spatial coloration.
+- **`HyperX-Mic-Studio` (Input):** **RNNoise AI** noise suppression + 80 Hz HPF + soft gate + broadcast vocal EQ/compressor/limiter.
+- **Waybar Pill Controls:** Left-click = Rofi Tuning Menu · Right-click = Cycle Preset · Middle-click = Toggle Bypass (instant A/B).
 
 ---
 

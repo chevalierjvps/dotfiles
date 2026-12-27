@@ -91,6 +91,7 @@ Components / Modules:
                             • mpv        (MPV media player hardware acceleration & Amberglow OSD)
                             • spotify    (Spicetify Gruvbox Amberglow theme & config)
                             • handy      (Handy offline speech-to-text config & Wayland input daemon)
+                            • audio      (HyperX Cloud III S EasyEffects DSP presets & WirePlumber BT)
                             • all        (All of the above — Default)
 
 Maintenance Actions:
@@ -144,6 +145,7 @@ check_dependencies() {
         "wtype:wtype Wayland virtual keyboard (Handy STT)"
         "ydotool:ydotool uinput fallback (Handy STT)"
         "handy:handy-bin offline speech-to-text (AUR)"
+        "easyeffects:EasyEffects 8 PipeWire DSP (HyperX tuning)"
     )
 
     for item in "${required_pkgs[@]}"; do
@@ -462,6 +464,19 @@ install_handy() {
     log_ok "Handy STT configuration & Amberglow theme deployed (SUPER+Shift+Space / SUPER+H)."
 }
 
+install_audio() {
+    log_step "Installing HyperX Cloud III S EasyEffects DSP Presets & WirePlumber BT..."
+    if [ "$REPO_DIR/.local/share/easyeffects" != "$TARGET_HOME/.local/share/easyeffects" ]; then
+        deploy_directory_contents "$REPO_DIR/.local/share/easyeffects/output" "$TARGET_HOME/.local/share/easyeffects/output"
+        deploy_directory_contents "$REPO_DIR/.local/share/easyeffects/input" "$TARGET_HOME/.local/share/easyeffects/input"
+        deploy_directory_contents "$REPO_DIR/.local/share/easyeffects/autoload/output" "$TARGET_HOME/.local/share/easyeffects/autoload/output"
+    fi
+    if [ -d "$REPO_DIR/.config/wireplumber/wireplumber.conf.d" ] && [ "$REPO_DIR/.config/wireplumber/wireplumber.conf.d" != "$TARGET_HOME/.config/wireplumber/wireplumber.conf.d" ]; then
+        deploy_directory_contents "$REPO_DIR/.config/wireplumber/wireplumber.conf.d" "$TARGET_HOME/.config/wireplumber/wireplumber.conf.d"
+    fi
+    log_ok "HyperX EasyEffects presets & SBC-XQ Bluetooth config deployed (SUPER+Shift+E / SUPER+Ctrl+A)."
+}
+
 install_bin() {
     log_step "Installing Helper Binaries & Custom Utilities (~/.local/bin)..."
     if [ "$REPO_DIR/.local/bin" != "$TARGET_HOME/.local/bin" ]; then
@@ -567,7 +582,7 @@ update_dotfiles() {
 execute_installation() {
     local modules=("${SELECTED_MODULES[@]}")
     if [ ${#modules[@]} -eq 0 ] || [[ " ${modules[*]} " =~ " all " ]]; then
-        modules=("mango" "waybar" "rofi" "mako" "alacritty" "kitty" "cava" "mangohud" "mpv" "spotify" "handy" "bin" "desktop" "env")
+        modules=("mango" "waybar" "rofi" "mako" "alacritty" "kitty" "cava" "mangohud" "mpv" "spotify" "handy" "audio" "bin" "desktop" "env")
     fi
 
     log_info "Installation mode: ${BOLD}${MODE}${NC}"
@@ -587,6 +602,7 @@ execute_installation() {
             mpv)       install_mpv ;;
             spotify)   install_spotify ;;
             handy)     install_handy ;;
+            audio)     install_audio ;;
             bin)       install_bin ;;
             desktop)   install_desktop ;;
             env)       install_env ;;
