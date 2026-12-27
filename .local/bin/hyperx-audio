@@ -93,17 +93,33 @@ set_codec() {
     local cur
     cur="$(get_hyperx_codec)"
     if [[ "$target" == "toggle" ]]; then
-        [[ "$cur" == "sbc_xq" ]] && target="aac" || target="sbc_xq"
+        case "$cur" in
+            aac)    target="sbc" ;;
+            sbc)    target="sbc_xq" ;;
+            *)      target="aac" ;;
+        esac
     fi
 
     case "$target" in
-        sbc_xq|sbc-xq)
-            pactl set-card-profile "$HYPERX_CARD" a2dp-sink-sbc_xq 2>/dev/null || return 1
-            notify "󰂯 HyperX Codec · SBC-XQ" "High-bitrate ~551 kbps dual-channel A2DP (no 17kHz cut)"
-            ;;
         aac)
             pactl set-card-profile "$HYPERX_CARD" a2dp-sink 2>/dev/null || return 1
-            notify "󰂯 HyperX Codec · AAC" "Standard AAC A2DP codec active"
+            notify "󰂯 HyperX BT · AAC (Stable)" "Recommended Bluetooth A2DP codec active"
+            ;;
+        sbc)
+            pactl set-card-profile "$HYPERX_CARD" a2dp-sink-sbc 2>/dev/null || return 1
+            notify "󰂯 HyperX BT · SBC" "Standard SBC A2DP codec active"
+            ;;
+        sbc_xq|sbc-xq)
+            pactl set-card-profile "$HYPERX_CARD" a2dp-sink-sbc_xq 2>/dev/null || return 1
+            notify "󰂯 HyperX BT · SBC-XQ (Experimental)" "High-bitrate SBC-XQ (switch back to AAC if audio drops)"
+            ;;
+        hfp|headset)
+            pactl set-card-profile "$HYPERX_CARD" headset-head-unit 2>/dev/null || return 1
+            sleep 0.4
+            local bt_src
+            bt_src="$(pactl list short sources 2>/dev/null | awk '/bluez_input/{print $1; exit}')"
+            [[ -n "$bt_src" ]] && pactl set-default-source "$bt_src" 2>/dev/null || true
+            notify "󰍬 HyperX BT · HFP Mic Mode" "Headset mic active over Bluetooth (mono call audio)"
             ;;
         *)
             return 1
@@ -190,14 +206,17 @@ apply_mic() {
 }
 
 init_audio() {
-    ensure_service
+    # Ensure HyperX Bluetooth uses stable AAC A2DP (Airoha BT chip drops SBC-XQ transport)
     if pactl list short cards 2>/dev/null | grep -q "$HYPERX_CARD"; then
         local cur_codec
         cur_codec="$(get_hyperx_codec)"
-        if [[ "$cur_codec" != "sbc_xq" ]]; then
-            pactl set-card-profile "$HYPERX_CARD" a2dp-sink-sbc_xq >/dev/null 2>&1 || true
+        if [[ "$cur_codec" == "sbc_xq" || -z "$cur_codec" ]]; then
+            pactl set-card-profile "$HYPERX_CARD" a2dp-sink >/dev/null 2>&1 || true
+            sleep 0.5
         fi
+        pactl set-default-sink "$HYPERX_SINK" >/dev/null 2>&1 || true
     fi
+    ensure_service
     local saved="HyperX-Music-HiFi"
     [[ -f "$STATE_FILE" ]] && saved="$(cat "$STATE_FILE" 2>/dev/null | tr -d '\r\n')"
     [[ -z "$saved" ]] && saved="HyperX-Music-HiFi"
@@ -270,12 +289,12 @@ show_menu() {
         byp_lbl="󰟎  Toggle Bypass (A/B Stock HyperX)"
     fi
 
-    if [[ "$codec" == "sbc_xq" ]]; then
-        codec_lbl="󰂯  Bluetooth Codec: SBC-XQ → switch to AAC"
-    elif [[ "$codec" == "aac" ]]; then
-        codec_lbl="󰂯  Bluetooth Codec: AAC → switch to SBC-XQ (Hi-Fi)"
+    if [[ "$codec" == "aac" ]]; then
+        codec_lbl="󰂯  BT Profile: AAC Hi-Fi → switch to HFP Mic (Calls)"
+    elif [[ -n "$codec" ]]; then
+        codec_lbl="󰂯  BT Profile: ${codec^^} → switch to AAC Hi-Fi (Stable)"
     else
-        codec_lbl="󰂯  Bluetooth Codec: Switch SBC-XQ / AAC"
+        codec_lbl="󰂯  BT Profile: Switch AAC Hi-Fi / HFP Mic"
     fi
 
     local entries choice
@@ -301,7 +320,8 @@ show_menu() {
         *"Call & Voice"*)      load_profile call ;;
         *"Studio Reference"*)  load_profile studio ;;
         *"Bypass"*|*"Resume DSP"*) toggle_bypass ;;
-        *"Bluetooth Codec"*)   set_codec toggle ;;
+        *"switch to HFP Mic"*) set_codec hfp ;;
+        *"BT Profile"*)        set_codec aac ;;
         *"Mic Studio"*)        apply_mic ;;
         *"EasyEffects GUI"*)   setsid easyeffects >/dev/null 2>&1 < /dev/null & ;;
         *"Pavucontrol"*)       setsid pavucontrol >/dev/null 2>&1 < /dev/null & ;;
