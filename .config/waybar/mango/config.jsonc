@@ -160,9 +160,12 @@
     "on-click-right": "nmcli radio wifi toggle"
   },
   "bluetooth": {
-    "format": " {status}",
-    "format-connected": " {device_alias}",
+    "format": "",
+    "format-connected": "",
     "format-disabled": " off",
+    "tooltip-format": "Bluetooth: {status}",
+    "tooltip-format-connected": "Connected ({num_connections}):\n{device_enumerate}",
+    "tooltip-format-enumerate-connected": "• {device_alias}",
     "on-click": "blueman-manager",
     "on-click-right": "bluetoothctl power toggle"
   },
