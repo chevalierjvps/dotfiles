@@ -50,7 +50,17 @@ __pycache__/
 # ── handy (offline speech-to-text config template) ──
 !/.config/handy/
 
-# ── wireplumber (Bluetooth SBC-XQ / mSBC high-fidelity codecs) ──
+# ── pipewire (Hi-Fi 44.1/48/88.2/96 kHz clock + resampler quality 10) ──
+!/.config/pipewire/
+/.config/pipewire/*
+!/.config/pipewire/pipewire.conf.d/
+!/.config/pipewire/pipewire.conf.d/*
+!/.config/pipewire/client.conf.d/
+!/.config/pipewire/client.conf.d/*
+!/.config/pipewire/pipewire-pulse.conf.d/
+!/.config/pipewire/pipewire-pulse.conf.d/*
+
+# ── wireplumber (Bluetooth SBC-XQ / mSBC + HyperX anti-suspend rules) ──
 !/.config/wireplumber/
 /.config/wireplumber/*
 !/.config/wireplumber/wireplumber.conf.d/

@@ -465,16 +465,21 @@ install_handy() {
 }
 
 install_audio() {
-    log_step "Installing HyperX Cloud III S EasyEffects DSP Presets & WirePlumber BT..."
+    log_step "Installing HyperX Cloud III S B&K 5128 DSP Presets, PipeWire Hi-Fi & WirePlumber..."
     if [ "$REPO_DIR/.local/share/easyeffects" != "$TARGET_HOME/.local/share/easyeffects" ]; then
         deploy_directory_contents "$REPO_DIR/.local/share/easyeffects/output" "$TARGET_HOME/.local/share/easyeffects/output"
         deploy_directory_contents "$REPO_DIR/.local/share/easyeffects/input" "$TARGET_HOME/.local/share/easyeffects/input"
         deploy_directory_contents "$REPO_DIR/.local/share/easyeffects/autoload/output" "$TARGET_HOME/.local/share/easyeffects/autoload/output"
     fi
+    for pw_sub in pipewire.conf.d client.conf.d pipewire-pulse.conf.d; do
+        if [ -d "$REPO_DIR/.config/pipewire/$pw_sub" ] && [ "$REPO_DIR/.config/pipewire/$pw_sub" != "$TARGET_HOME/.config/pipewire/$pw_sub" ]; then
+            deploy_directory_contents "$REPO_DIR/.config/pipewire/$pw_sub" "$TARGET_HOME/.config/pipewire/$pw_sub"
+        fi
+    done
     if [ -d "$REPO_DIR/.config/wireplumber/wireplumber.conf.d" ] && [ "$REPO_DIR/.config/wireplumber/wireplumber.conf.d" != "$TARGET_HOME/.config/wireplumber/wireplumber.conf.d" ]; then
         deploy_directory_contents "$REPO_DIR/.config/wireplumber/wireplumber.conf.d" "$TARGET_HOME/.config/wireplumber/wireplumber.conf.d"
     fi
-    log_ok "HyperX EasyEffects presets & SBC-XQ Bluetooth config deployed (SUPER+Shift+E / SUPER+Ctrl+A)."
+    log_ok "HyperX B&K 5128 EasyEffects presets, PipeWire Hi-Fi & WirePlumber deployed (SUPER+Shift+E / SUPER+Ctrl+A)."
 }
 
 install_bin() {

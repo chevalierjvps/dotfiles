@@ -415,6 +415,13 @@ tooltip label {
   box-shadow: inset 0 0 6px rgba(232, 149, 45, 0.12);
 }
 
+#custom-audio-profile.night {
+  color: #d8a968;
+  border-color: #9a6a8a;
+  text-shadow: 0 0 6px rgba(216, 169, 104, 0.55);
+  box-shadow: inset 0 0 6px rgba(154, 106, 138, 0.14);
+}
+
 #custom-audio-profile.video {
   color: #f2c678;
   border-color: #c88b3a;

@@ -61,10 +61,11 @@ fi
 list() {
     echo -en "\0prompt\x1f󰕾\n"
     printf '󰓃  Launch Pavucontrol (Audio GUI)\0info\x1f__pavucontrol\n'
-    printf '󰋋  HyperX DSP: Music Hi-Fi (Harman + Crossfeed)\0info\x1f__hx_music\n'
-    printf '󰿎  HyperX DSP: Video & Cinema (Dialogue + Leveler)\0info\x1f__hx_video\n'
-    printf '󰋎  HyperX DSP: Call & Voice (Clarity + AutoGain)\0info\x1f__hx_call\n'
-    printf '󰓃  HyperX DSP: Studio Flat (Pure Reference)\0info\x1f__hx_studio\n'
+    printf '󰋋  HyperX DSP: Music Hi-Fi (B&K 5128 + BS2B Meier)\0info\x1f__hx_music\n'
+    printf '󰖔  HyperX DSP: Night Lounge (Low-Vol ISO 226-2023)\0info\x1f__hx_night\n'
+    printf '󰿎  HyperX DSP: Video & Cinema (Dialogue + SC-HPF Comp)\0info\x1f__hx_video\n'
+    printf '󰋎  HyperX DSP: Call & Voice (Clarity + AutoGain -18)\0info\x1f__hx_call\n'
+    printf '󰓃  HyperX DSP: Studio Reference (Strict JM-1/IEF 2025)\0info\x1f__hx_studio\n'
     printf '󰟎  HyperX DSP: Toggle Bypass (A/B Stock)\0info\x1f__hx_bypass\n'
     printf '󰂯  HyperX Bluetooth: Toggle SBC-XQ / AAC\0info\x1f__hx_codec\n'
     printf '󰒓  Launch EasyEffects (DSP GUI)\0info\x1f__easyeffects\n'

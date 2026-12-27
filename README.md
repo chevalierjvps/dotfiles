@@ -45,8 +45,9 @@
 | [`.config/MangoHud/`](.config/MangoHud/) | MangoHud configuration ensuring overlay remains silent (`no_display=1`) for desktop apps |
 | [`.config/mpv/`](.config/mpv/) | MPV media player configuration with hardware acceleration (NVDEC/VA-API) & Amberglow OSD |
 | [`.config/handy/`](.config/handy/) | Handy offline speech-to-text settings template (Vulkan GPU, auto-language, Wayland paste) |
-| [`.local/share/easyeffects/`](.local/share/easyeffects/) | HyperX Cloud III S Wireless EasyEffects 8 DSP presets (`Music-HiFi`, `Video-Cinema`, `Call-Voice`, `Studio-Flat`, `Mic-Studio`) & autoload |
-| [`.config/wireplumber/`](.config/wireplumber/) | WirePlumber Bluetooth high-fidelity codec config (SBC-XQ ~551 kbps & mSBC wideband) |
+| [`.local/share/easyeffects/`](.local/share/easyeffects/) | HyperX Cloud III S Wireless B&K 5128 EasyEffects 8 DSP presets (`Music-HiFi`, `Music-Night`, `Video-Cinema`, `Call-Voice`, `Studio-Flat`, `Mic-Studio`) & autoload |
+| [`.config/pipewire/`](.config/pipewire/) | PipeWire 1.6+ Hi-Fi clock (`44.1/48/88.2/96 kHz`), `quantum = 1024`, and `resample.quality = 10` |
+| [`.config/wireplumber/`](.config/wireplumber/) | WirePlumber Bluetooth `SBC-XQ`/`mSBC` + HyperX anti-suspend rules (`suspend-timeout = 0`) |
 | [`.config/spicetify/`](.config/spicetify/) | Spicetify config & custom **Gruvify (`Amberglow`)** Gruvbox Material Hard theme for Spotify |
 | [`.config/xdg-desktop-portal-wlr/`](.config/xdg-desktop-portal-wlr/) | Wayland screen-cast portal config (`force_mod_linear=1`) for hybrid Intel/NVIDIA screen sharing |
 | [`.config/environment.d/`](.config/environment.d/) | Session environment fixes (Fcitx5 input method, MangoHud crash workaround, cursor theme) |
@@ -107,14 +108,15 @@ Volume keys trigger [`~/.config/mango/scripts/volume.sh`](.config/mango/scripts/
 2. Emits immediate audio feedback tick using `canberra-gtk-play` or `pw-play` (`audio-volume-change.oga`).
 3. Sends a synchronous Mako notification (`-h string:synchronous:volume -h int:value:<pct>`) that updates smoothly in-place without flooding the notification queue.
 
-### 🎧 HyperX Cloud III S Wireless — PipeWire + EasyEffects 8 Studio Tuning
-Controlled via [`~/.local/bin/hyperx-audio`](.local/bin/hyperx-audio), a live **Waybar CRT pill** (`󰋋 HI-FI` / `󰿎 CINE` / `󰋎 CALL` / `󰓃 FLAT`), and an **Amberglow Rofi menu** (`SUPER + Shift + E`):
-- **Bluetooth SBC-XQ (~551 kbps):** Automatically upgrades Bluetooth A2DP from Linux AAC to dual-channel **SBC-XQ** (`48 kHz`) for full treble extension and lower latency (toggleable live to AAC).
-- **`HyperX-Music-HiFi` (Default):** 10-band Harman/IEF parametric EQ restoring the Cloud III S's 250 Hz body dip and 3–4 kHz ear-gain while taming 6.8/9.2 kHz glare + subtle **BS2B Crossfeed** (zero listening fatigue) + warm sub-bass harmonics + transparent `2x/24-bit` brickwall limiter.
-- **`HyperX-Video-Cinema`:** Dialogue-first parametric EQ + gentle downward vocal leveler (`2.2:1`) so quiet YouTube/course speech stays clear without loud intros blasting your ears + subtle cinematic stereo width.
-- **`HyperX-Call-Voice`:** 85 Hz HPF + consonant presence boost + **EBU R128 AutoGain** (auto-levels quiet/loud participants) + split-band De-esser + limiter.
-- **`HyperX-Studio-Flat`:** Pure corrective Harman/IEF reference without spatial coloration.
-- **`HyperX-Mic-Studio` (Input):** **RNNoise AI** noise suppression + 80 Hz HPF + soft gate + broadcast vocal EQ/compressor/limiter.
+### 🎧 HyperX Cloud III S Wireless — B&K 5128 Lab-Calibrated PipeWire + EasyEffects 8 Tuning
+Controlled via [`~/.local/bin/hyperx-audio`](.local/bin/hyperx-audio), a live **Waybar CRT pill** (`󰋋 HI-FI` / `󰖔 NIGHT` / `󰿎 CINE` / `󰋎 CALL` / `󰓃 FLAT`), and an **Amberglow Rofi menu** (`SUPER + Shift + E`):
+- **PipeWire Hi-Fi & Transport:** `resample.quality = 10`, native `44.1/48/88.2/96 kHz` clock switching, `session.suspend-timeout-seconds = 0` (zero wake pops on 2.4 GHz USB dongle & BT), and automatic Bluetooth **`SBC-XQ` (~551 kbps)** preference over Linux `fdk-aac` (which rolls off at 17 kHz).
+- **`HyperX-Music-HiFi` (Default):** 11-band B&K 5128 calibrated parametric EQ (`JM-1/IEF 2025` + `+3.0 dB @ 85 Hz` safe sub-bass, `+3.2 dB @ 275 Hz` structural dip fix, `+3.0 dB @ 4 kHz` pinna fix, `-1.8/-1.4/-2.6 dB` glare/sibilance control, `-4.5 dB` preamp) + official **BS2B Jan Meier (`650 Hz / 9.5 dB`)** crossfeed + **True-Peak/24-bit** brickwall limiter (`-0.8 dB`).
+- **`HyperX-Music-Night`:** Low-volume listening mode adding **LSP Loudness Compensator (`ISO 226-2023`, `-14 dB`, `Compensate: ON`)** for full sub-bass & sparkle at quiet late-night volume.
+- **`HyperX-Video-Cinema`:** Dialogue-first B&K 5128 EQ + **Calf Split De-esser (`4800 Hz`)** + transparent **LSP Wideband Compressor with `110 Hz` Sidechain HPF** (zero bass pumping on explosions!) + EBU R128 AutoGain (`-16 LUFS`, `15 s` history) + True-Peak limiter.
+- **`HyperX-Call-Voice`:** `85 Hz–10.5 kHz` vocal bandpass + consonant boost + Split De-esser + EBU R128 AutoGain (`-18 LUFS`) + True-Peak limiter.
+- **`HyperX-Studio-Flat`:** Strict B&K 5128 → **JM-1 / IEF 2025** pure neutral reference (zero spatial coloring).
+- **`HyperX-Mic-Studio` (Input):** **DeepFilterNet (`48 kHz` neural denoiser)** → 10 mm Boom Mic EQ (`HP 85 Hz`, `+2.5 dB @ 160 Hz`, `-2 dB @ 400 Hz`, `+2.2 dB @ 3 kHz`) → **LSP Downward Expander** → Wideband De-esser → Broadcast Compressor (`100 Hz SC-HPF`, `+7 dB` makeup) → True-Peak limiter.
 - **Waybar Pill Controls:** Left-click = Rofi Tuning Menu · Right-click = Cycle Preset · Middle-click = Toggle Bypass (instant A/B).
 
 ---

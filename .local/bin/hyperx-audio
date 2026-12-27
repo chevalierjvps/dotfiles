@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# HyperX Cloud III S Wireless — PipeWire / EasyEffects 8 DSP Controller (Amberglow Rice)
+# HyperX Cloud III S Wireless — PipeWire 1.6 / EasyEffects 8.3 B&K 5128 DSP Controller (Amberglow)
 set -u
 
 STATE_FILE="${XDG_CACHE_HOME:-$HOME/.cache}/hyperx-audio-profile"
@@ -10,7 +10,7 @@ ROFI_THEME="$HOME/.config/rofi/amberglow.rasi"
 notify() {
     local title="$1" body="$2" urgency="${3:-normal}"
     command -v notify-send >/dev/null 2>&1 || return 0
-    notify-send -u "$urgency" -t 2200 \
+    notify-send -u "$urgency" -t 2400 \
         -a "hyperx-audio" \
         -h string:x-canonical-private-synchronous:hyperx-audio \
         "$title" "$body" >/dev/null 2>&1 || true
@@ -32,15 +32,10 @@ ensure_service() {
 }
 
 get_bypass_state() {
-    # easyeffects -b 3 prints "1" (bypassed) or "0" (active)
     pgrep -x easyeffects >/dev/null 2>&1 || { echo "off"; return; }
     local out
     out="$(timeout 2 easyeffects -b 3 2>/dev/null | tr -dc '0-9')"
-    if [[ "$out" == "1" ]]; then
-        echo "1"
-    else
-        echo "0"
-    fi
+    [[ "$out" == "1" ]] && echo "1" || echo "0"
 }
 
 get_active_preset() {
@@ -52,6 +47,28 @@ get_active_preset() {
         p="$(cat "$STATE_FILE" 2>/dev/null | tr -d '\r\n')"
     fi
     echo "${p:-HyperX-Music-HiFi}"
+}
+
+get_hyperx_transport() {
+    if pactl list short sinks 2>/dev/null | grep -qiE "alsa_output\.usb-.*(HyperX|Cloud_III)"; then
+        echo "2.4GHz USB"
+        return
+    fi
+    local codec
+    codec="$(pactl list sinks 2>/dev/null | awk -v sink="$HYPERX_SINK" '
+        $0 ~ "Name: " sink { found=1 }
+        found && /api\.bluez5\.codec/ {
+            gsub(/.*= "|".*/, "")
+            print
+            exit
+        }
+        found && /^Sink #/ { exit }
+    ')"
+    if [[ -n "$codec" ]]; then
+        echo "BT ${codec^^}"
+    else
+        echo ""
+    fi
 }
 
 get_hyperx_codec() {
@@ -69,24 +86,20 @@ get_hyperx_codec() {
 set_codec() {
     local target="${1:-toggle}"
     if ! pactl list short cards 2>/dev/null | grep -q "$HYPERX_CARD"; then
-        notify "󰋋 HyperX Bluetooth" "Headset not connected via Bluetooth" "low"
+        notify "󰋋 HyperX Bluetooth" "Headset not connected via Bluetooth (using 2.4GHz USB or disconnected)" "low"
         return 1
     fi
 
     local cur
     cur="$(get_hyperx_codec)"
     if [[ "$target" == "toggle" ]]; then
-        if [[ "$cur" == "sbc_xq" ]]; then
-            target="aac"
-        else
-            target="sbc_xq"
-        fi
+        [[ "$cur" == "sbc_xq" ]] && target="aac" || target="sbc_xq"
     fi
 
     case "$target" in
         sbc_xq|sbc-xq)
             pactl set-card-profile "$HYPERX_CARD" a2dp-sink-sbc_xq 2>/dev/null || return 1
-            notify "󰂯 HyperX Codec · SBC-XQ" "High-bitrate ~551 kbps dual-channel A2DP active"
+            notify "󰂯 HyperX Codec · SBC-XQ" "High-bitrate ~551 kbps dual-channel A2DP (no 17kHz cut)"
             ;;
         aac)
             pactl set-card-profile "$HYPERX_CARD" a2dp-sink 2>/dev/null || return 1
@@ -105,23 +118,28 @@ load_profile() {
     case "$key" in
         music|hifi|HyperX-Music-HiFi)
             preset="HyperX-Music-HiFi"
-            label="HI-FI MUSIC"
-            desc="Harman/IEF + 250Hz warmth + BS2B Crossfeed + Limiter"
+            label="HI-FI MUSIC (B&K 5128)"
+            desc="JM-1 + Harman warmth · BS2B Jan Meier (650/9.5) · True-Peak"
+            ;;
+        night|lounge|HyperX-Music-Night)
+            preset="HyperX-Music-Night"
+            label="NIGHT LOUNGE (ISO 226)"
+            desc="Low-volume ISO 226-2023 Loudness (-14dB) · BS2B Meier"
             ;;
         video|cinema|HyperX-Video-Cinema)
             preset="HyperX-Video-Cinema"
             label="VIDEO & CINEMA"
-            desc="Crisp dialogue + gentle leveler + wide stage"
+            desc="Dialogue EQ · SC-HPF 110Hz Comp · Split De-esser · -16 LUFS"
             ;;
         call|voice|HyperX-Call-Voice)
             preset="HyperX-Call-Voice"
             label="CALL & VOICE"
-            desc="Vocal clarity + EBU R128 AutoGain + De-esser"
+            desc="85Hz–10.5kHz clarity · Split De-esser · AutoGain -18 LUFS"
             ;;
         studio|flat|HyperX-Studio-Flat)
             preset="HyperX-Studio-Flat"
-            label="STUDIO FLAT"
-            desc="Pure Harman/IEF reference · zero coloration"
+            label="STUDIO REFERENCE"
+            desc="Strict B&K 5128 → JM-1/IEF 2025 · zero coloration"
             ;;
         *)
             echo "Unknown profile: $key" >&2
@@ -141,7 +159,8 @@ cycle_profile() {
     local cur
     cur="$(get_active_preset)"
     case "$cur" in
-        HyperX-Music-HiFi)   load_profile video ;;
+        HyperX-Music-HiFi)   load_profile night ;;
+        HyperX-Music-Night)  load_profile video ;;
         HyperX-Video-Cinema) load_profile call ;;
         HyperX-Call-Voice)   load_profile studio ;;
         *)                   load_profile music ;;
@@ -157,7 +176,7 @@ toggle_bypass() {
     cur="$(get_active_preset)"
     signal_waybar
     if [[ "$st" == "1" ]]; then
-        notify "󰟎 HyperX DSP · BYPASS" "Stock headset audio (A/B compare)"
+        notify "󰟎 HyperX DSP · BYPASS" "Stock Cloud III S Wireless (A/B compare)"
     else
         notify "󰋋 HyperX DSP · ACTIVE" "Restored preset: $cur"
     fi
@@ -167,12 +186,11 @@ apply_mic() {
     ensure_service
     timeout 3 easyeffects -l "HyperX-Mic-Studio" >/dev/null 2>&1 || true
     signal_waybar
-    notify "󰍬 Mic Studio DSP" "RNNoise AI + 80Hz HPF + Gate + Broadcast Comp"
+    notify "󰍬 Mic Studio DSP" "DeepFilterNet 48kHz + 10mm Boom EQ + Expander + Comp"
 }
 
 init_audio() {
     ensure_service
-    # Prefer SBC-XQ if HyperX BT is connected
     if pactl list short cards 2>/dev/null | grep -q "$HYPERX_CARD"; then
         local cur_codec
         cur_codec="$(get_hyperx_codec)"
@@ -191,18 +209,18 @@ init_audio() {
 }
 
 status_json() {
-    local running=0 bypass="0" preset codec text cls bt_line
+    local running=0 bypass="0" preset transport text cls hw_line
     if pgrep -x easyeffects >/dev/null 2>&1; then
         running=1
         bypass="$(get_bypass_state)"
     fi
     preset="$(get_active_preset)"
-    codec="$(get_hyperx_codec)"
+    transport="$(get_hyperx_transport)"
 
-    if [[ -n "$codec" ]]; then
-        bt_line="HyperX Cloud III S Wireless (${codec^^})"
+    if [[ -n "$transport" ]]; then
+        hw_line="HyperX Cloud III S Wireless (${transport})"
     else
-        bt_line="HyperX Cloud III S (disconnected · DSP ready)"
+        hw_line="HyperX Cloud III S (disconnected · DSP ready)"
     fi
 
     if [[ "$running" -eq 0 ]]; then
@@ -214,6 +232,7 @@ status_json() {
     else
         case "$preset" in
             HyperX-Music-HiFi)   text="󰋋  HI-FI";  cls="music" ;;
+            HyperX-Music-Night)  text="󰖔  NIGHT";  cls="night" ;;
             HyperX-Video-Cinema) text="󰿎  CINE";   cls="video" ;;
             HyperX-Call-Voice)   text="󰋎  CALL";   cls="call" ;;
             HyperX-Studio-Flat)  text="󰓃  FLAT";   cls="studio" ;;
@@ -222,22 +241,23 @@ status_json() {
     fi
 
     local tooltip
-    tooltip="${bt_line}\nPreset: ${preset}\nMic DSP: HyperX-Mic-Studio (RNNoise)\n──────────────────────────────\nL-Click: Tuning Menu (SUPER+SHIFT+E)\nR-Click: Cycle Preset (SUPER+CTRL+A)\nM-Click: Toggle Bypass (A/B)"
+    tooltip="${hw_line}\nPreset: ${preset} (B&K 5128)\nMic DSP: DeepFilterNet 48kHz + Broadcast\n──────────────────────────────\nL-Click: Tuning Menu (SUPER+SHIFT+E)\nR-Click: Cycle Preset (SUPER+CTRL+A)\nM-Click: Toggle Bypass (SUPER+ALT+A)"
 
-    # Safe JSON escape for tooltip newlines
     printf '{"text":"%s","tooltip":"%s","class":"%s"}\n' "$text" "$tooltip" "$cls"
 }
 
 show_menu() {
-    local preset bypass codec m_hi m_vi m_ca m_st byp_lbl codec_lbl
+    local preset bypass transport codec m_hi m_ni m_vi m_ca m_st byp_lbl codec_lbl
     preset="$(get_active_preset)"
     bypass="$(get_bypass_state)"
+    transport="$(get_hyperx_transport)"
     codec="$(get_hyperx_codec)"
 
-    m_hi="  "; m_vi="  "; m_ca="  "; m_st="  "
+    m_hi="  "; m_ni="  "; m_vi="  "; m_ca="  "; m_st="  "
     if [[ "$bypass" != "1" ]]; then
         case "$preset" in
             HyperX-Music-HiFi)   m_hi="● " ;;
+            HyperX-Music-Night)  m_ni="● " ;;
             HyperX-Video-Cinema) m_vi="● " ;;
             HyperX-Call-Voice)   m_ca="● " ;;
             HyperX-Studio-Flat)  m_st="● " ;;
@@ -260,24 +280,26 @@ show_menu() {
 
     local entries choice
     entries=$(printf '%s\n' \
-        "${m_hi}󰋋  Music Hi-Fi      — Harman warmth + BS2B Crossfeed" \
-        "${m_vi}󰿎  Video & Cinema   — Crisp dialogue + gentle leveler" \
-        "${m_ca}󰋎  Call & Voice     — Vocal clarity + AutoGain + De-esser" \
-        "${m_st}󰓃  Studio Flat      — Pure Harman/IEF reference" \
+        "${m_hi}󰋋  Music Hi-Fi      — B&K 5128 JM-1/Harman + BS2B Meier" \
+        "${m_ni}󰖔  Night Lounge     — Low-Vol ISO 226-2023 + BS2B Meier" \
+        "${m_vi}󰿎  Video & Cinema   — Dialogue + SC-HPF Comp + AutoGain" \
+        "${m_ca}󰋎  Call & Voice     — Clarity + De-esser + AutoGain -18" \
+        "${m_st}󰓃  Studio Reference — Strict B&K 5128 → JM-1/IEF 2025" \
         "$byp_lbl" \
         "$codec_lbl" \
-        "󰍬  Reload Mic Studio — RNNoise AI + Broadcast Comp" \
+        "󰍬  Reload Mic Studio — DeepFilterNet 48kHz + Broadcast" \
         "󰒓  Open EasyEffects GUI" \
         "󰕾  Open Pavucontrol")
 
-    choice="$(printf '%s\n' "$entries" | rofi -dmenu -i -p "󰋋 HyperX DSP" -mesg "Active: ${preset} · Codec: ${codec:-N/A}" -theme "$ROFI_THEME")"
+    choice="$(printf '%s\n' "$entries" | rofi -dmenu -i -p "󰋋 HyperX DSP" -mesg "Active: ${preset} · Link: ${transport:-N/A}" -theme "$ROFI_THEME")"
     [[ -z "$choice" ]] && exit 0
 
     case "$choice" in
         *"Music Hi-Fi"*)       load_profile music ;;
+        *"Night Lounge"*)      load_profile night ;;
         *"Video & Cinema"*)    load_profile video ;;
         *"Call & Voice"*)      load_profile call ;;
-        *"Studio Flat"*)       load_profile studio ;;
+        *"Studio Reference"*)  load_profile studio ;;
         *"Bypass"*|*"Resume DSP"*) toggle_bypass ;;
         *"Bluetooth Codec"*)   set_codec toggle ;;
         *"Mic Studio"*)        apply_mic ;;
@@ -297,7 +319,7 @@ case "${1:-status}" in
     menu)    show_menu ;;
     status)  status_json ;;
     *)
-        echo "Usage: hyperx-audio {init|set <music|video|call|studio>|cycle|bypass|codec [sbc_xq|aac|toggle]|mic|gui|menu|status}" >&2
+        echo "Usage: hyperx-audio {init|set <music|night|video|call|studio>|cycle|bypass|codec [sbc_xq|aac|toggle]|mic|gui|menu|status}" >&2
         exit 1
         ;;
 esac

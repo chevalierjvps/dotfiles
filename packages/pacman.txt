@@ -51,6 +51,7 @@ easyeffects
 lsp-plugins-lv2
 calf
 rnnoise
+deepfilternet-ladspa
 libbs2b
 libebur128
 zita-convolver
