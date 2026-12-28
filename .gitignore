@@ -114,6 +114,7 @@ __pycache__/
 !/.config/systemd/user/pc-guardian.service
 !/.config/systemd/user/pc-guardian.timer
 !/.config/systemd/user/ollama.service
+!/.config/systemd/user/hyperx-audio-watch.service
 
 # ── app launcher overrides (.desktop) ──
 !/.local/share/

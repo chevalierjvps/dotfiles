@@ -273,8 +273,10 @@ recover_hyperx() {
     usb_card="$(get_usb_card)"
 
     if [[ -n "$usb_card" ]]; then
-        pactl set-card-profile "$usb_card" off >/dev/null 2>&1 || true
-        sleep 0.45
+        # NEVER set profile to "off" (WirePlumber can persist "=off" if USB resets mid-bounce!)
+        # Instead cycle output-only -> full-duplex stereo+mic cleanly
+        pactl set-card-profile "$usb_card" output:analog-stereo >/dev/null 2>&1 || true
+        sleep 0.35
         pactl set-card-profile "$usb_card" output:analog-stereo+input:mono-fallback >/dev/null 2>&1 || \
             pactl set-card-profile "$usb_card" output:analog-stereo >/dev/null 2>&1 || true
         sleep 0.6
@@ -359,7 +361,25 @@ watch_hotplug() {
             fi
         fi
 
-        # CASE 2: HyperX 2.4 GHz USB Dongle hotplugged
+        # CASE 2: HyperX 2.4 GHz USB Dongle hotplugged or stuck in "off" profile
+        local usb_card usb_prof
+        usb_card="$(get_usb_card)"
+        if [[ -n "$usb_card" ]]; then
+            usb_prof="$(pactl list cards 2>/dev/null | awk -v c="$usb_card" '
+                $0 ~ "Name: " c { found=1 }
+                found && /Active Profile:/ { sub(/.*Active Profile:[[:space:]]*/, ""); print; exit }
+                found && /^Card #/ { exit }
+            ')"
+            if [[ "$usb_prof" == "off" ]]; then
+                last_heal="$(date +%s)"
+                pactl set-card-profile "$usb_card" output:analog-stereo+input:mono-fallback >/dev/null 2>&1 || true
+                sleep 0.7
+                recover_hyperx 1
+                notify "󰋋 HyperX USB Restored" "Woke dongle from off profile → 48kHz Full-Duplex"
+                continue
+            fi
+        fi
+
         if [[ "$ev" == *"Event 'new'"* ]]; then
             sleep 1.3
             usb_sink="$(get_usb_sink)"
