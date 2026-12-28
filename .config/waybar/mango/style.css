@@ -448,6 +448,13 @@ tooltip label {
   text-shadow: none;
 }
 
+#custom-audio-profile.degraded {
+  color: #ff5e52;
+  border-color: #d9483d;
+  background-color: rgba(217, 72, 61, 0.2);
+  text-shadow: 0 0 8px rgba(217, 72, 61, 0.85);
+}
+
 #custom-mic.muted {
   color: #ff5e52;
   border-color: #d9483d;
