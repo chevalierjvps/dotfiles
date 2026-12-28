@@ -129,9 +129,15 @@ enforce_bt_hifi() {
     pactl set-card-profile "$HYPERX_CARD" a2dp-sink >/dev/null 2>&1 || true
     sleep 0.5
 
-    # Set HyperX BT as output and Built-in Mic (with DeepFilterNet!) as input so calls work in Hi-Fi
+    # Set HyperX BT as output (unmuted, audible volume if AVRCP left it near-silent)
+    # and Built-in Mic (with DeepFilterNet!) as input so calls work in Hi-Fi
     pactl set-default-sink "$HYPERX_SINK" >/dev/null 2>&1 || true
     pactl set-sink-mute "$HYPERX_SINK" 0 >/dev/null 2>&1 || true
+    local cur_vol
+    cur_vol="$(pactl get-sink-volume "$HYPERX_SINK" 2>/dev/null | grep -oE '[0-9]+%' | head -n1 | tr -d '%')"
+    if [[ -n "$cur_vol" && "$cur_vol" -lt 25 ]]; then
+        pactl set-sink-volume "$HYPERX_SINK" 75% >/dev/null 2>&1 || true
+    fi
     if pactl list short sources 2>/dev/null | grep -q "$BUILTIN_MIC"; then
         pactl set-default-source "$BUILTIN_MIC" >/dev/null 2>&1 || true
     fi
@@ -332,11 +338,8 @@ init_audio() {
 }
 
 watch_hotplug() {
-    local lock="${XDG_RUNTIME_DIR:-/tmp}/hyperx-audio-watch.lock"
-    exec 9>"$lock"
-    flock -n 9 || exit 0
-
-    local last_heal=0 now usb_sink stalled bt_prof bt_codec
+    # Managed by systemd --user (hyperx-audio-watch.service) — no leaky flock FDs!
+    local last_heal=0 now usb_sink usb_card usb_prof bt_prof bt_codec
     pactl subscribe 2>/dev/null | grep --line-buffered -E "Event '(new|change)' on (card|sink)" | while read -r ev; do
         now="$(date +%s)"
         (( now - last_heal < 3 )) && continue
@@ -353,7 +356,7 @@ watch_hotplug() {
                 notify "󰋋 Auto-Fixed BT Quality" "Blocked ${bt_codec:-HFP} → Locked AAC 48kHz Stereo"
                 continue
             fi
-            if [[ "$ev" == *"Event 'new' on card"* ]]; then
+            if [[ "$ev" == *"Event 'new' on card"* || "$ev" == *"Event 'new' on sink"* ]]; then
                 last_heal="$(date +%s)"
                 sleep 1.0
                 enforce_bt_hifi 1
@@ -362,7 +365,6 @@ watch_hotplug() {
         fi
 
         # CASE 2: HyperX 2.4 GHz USB Dongle hotplugged or stuck in "off" profile
-        local usb_card usb_prof
         usb_card="$(get_usb_card)"
         if [[ -n "$usb_card" ]]; then
             usb_prof="$(pactl list cards 2>/dev/null | awk -v c="$usb_card" '
@@ -378,28 +380,24 @@ watch_hotplug() {
                 notify "󰋋 HyperX USB Restored" "Woke dongle from off profile → 48kHz Full-Duplex"
                 continue
             fi
-        fi
-
-        if [[ "$ev" == *"Event 'new'"* ]]; then
-            sleep 1.3
-            usb_sink="$(get_usb_sink)"
-            if [[ -n "$usb_sink" ]]; then
-                stalled="$(pw-top -b -n 2 2>/dev/null | awk -v s="$usb_sink" '
-                    $0 ~ s { line=$0 }
-                    END {
-                        if (line ~ /^R[[:space:]]+[0-9]+[[:space:]]+0[[:space:]]+0[[:space:]]/) print "YES"
-                    }
-                ')"
+            if [[ "$ev" == *"Event 'new'"* ]]; then
                 last_heal="$(date +%s)"
-                if [[ "$stalled" == "YES" ]]; then
-                    recover_hyperx 1
-                else
-                    local saved="HyperX-Music-HiFi"
-                    [[ -f "$STATE_FILE" ]] && saved="$(cat "$STATE_FILE" 2>/dev/null | tr -d '\r\n')"
-                    timeout 3 easyeffects -l "${saved:-HyperX-Music-HiFi}" >/dev/null 2>&1 || true
-                    timeout 3 easyeffects -l "HyperX-Mic-Studio" >/dev/null 2>&1 || true
-                    signal_waybar
-                fi
+                sleep 1.0
+                usb_sink="$(get_usb_sink)"
+                [[ -n "$usb_sink" ]] && {
+                    pactl set-default-sink "$usb_sink" >/dev/null 2>&1 || true
+                    pactl set-sink-mute "$usb_sink" 0 >/dev/null 2>&1 || true
+                }
+                local usb_src
+                usb_src="$(get_usb_source)"
+                [[ -n "$usb_src" ]] && pactl set-default-source "$usb_src" >/dev/null 2>&1 || true
+                ensure_service
+                local saved="HyperX-Music-HiFi"
+                [[ -f "$STATE_FILE" ]] && saved="$(cat "$STATE_FILE" 2>/dev/null | tr -d '\r\n')"
+                timeout 3 easyeffects -b 2 >/dev/null 2>&1 || true
+                timeout 3 easyeffects -l "${saved:-HyperX-Music-HiFi}" >/dev/null 2>&1 || true
+                timeout 3 easyeffects -l "HyperX-Mic-Studio" >/dev/null 2>&1 || true
+                signal_waybar
             fi
         fi
     done
