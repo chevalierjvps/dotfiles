@@ -455,6 +455,15 @@ tooltip label {
   text-shadow: 0 0 8px rgba(217, 72, 61, 0.85);
 }
 
+#custom-audio-profile.hidden {
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  min-width: 0;
+}
+
 #custom-mic.muted {
   color: #ff5e52;
   border-color: #d9483d;

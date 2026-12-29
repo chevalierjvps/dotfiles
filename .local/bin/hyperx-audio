@@ -340,7 +340,12 @@ init_audio() {
 watch_hotplug() {
     # Managed by systemd --user (hyperx-audio-watch.service) — no leaky flock FDs!
     local last_heal=0 now usb_sink usb_card usb_prof bt_prof bt_codec
-    pactl subscribe 2>/dev/null | grep --line-buffered -E "Event '(new|change)' on (card|sink)" | while read -r ev; do
+    pactl subscribe 2>/dev/null | grep --line-buffered -E "Event '(new|change|remove)' on (card|sink)" | while read -r ev; do
+        # Always refresh Waybar immediately when any audio card/sink is removed (hides pill instantly)
+        if [[ "$ev" == *"Event 'remove'"* ]]; then
+            signal_waybar
+            continue
+        fi
         now="$(date +%s)"
         (( now - last_heal < 3 )) && continue
 
@@ -413,11 +418,11 @@ status_json() {
     transport="$(get_hyperx_transport)"
     [[ -z "$(get_usb_sink)" ]] && degraded="$(is_bt_degraded)"
 
-    if [[ -n "$transport" ]]; then
-        hw_line="HyperX Cloud III S Wireless (${transport})"
-    else
-        hw_line="HyperX Cloud III S (disconnected · DSP ready)"
+    if [[ -z "$transport" ]]; then
+        printf '{"text":"","tooltip":"","class":"hidden"}\n'
+        return 0
     fi
+    hw_line="HyperX Cloud III S Wireless (${transport})"
 
     if [[ "$degraded" == "1" ]]; then
         text="󰀦  HFP 8k"
